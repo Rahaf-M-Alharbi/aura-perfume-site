@@ -913,6 +913,7 @@ const shadow = new THREE.Mesh(
 shadow.rotation.x = -Math.PI / 2;
 shadow.position.y = -0.01;
 scene.add(shadow);
+shadow.visible = false;   // owner: no shadow under the bottle
 
 /* ---------- controls UI ---------- */
 const liquids = [
