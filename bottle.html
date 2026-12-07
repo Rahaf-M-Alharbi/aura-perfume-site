@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA — 3D Perfume Viewer (v22)</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#2a1a1e; --muted:#7a6a6e; --line:rgba(42,26,30,.18); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:"Helvetica Neue", Arial, sans-serif; color:var(--ink); }
+  body { background:radial-gradient(ellipse at 50% 35%, #fbf6f1 0%, #efe3da 55%, #e2d0c4 100%); overflow:hidden; }
+  #stage { position:fixed; inset:0; }
+  canvas { display:block; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+
+  header { position:fixed; top:24px; left:28px; z-index:2; pointer-events:none; }
+  header h1 { margin:0; font-size:13px; letter-spacing:.42em; font-weight:600; }
+  header p { margin:6px 0 0; font-size:12px; color:var(--muted); }
+
+  .panel {
+    position:fixed; z-index:2; right:24px; top:50%; transform:translateY(-50%);
+    width:240px; padding:18px; border-radius:16px;
+    background:rgba(255,255,255,.62); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.85); box-shadow:0 10px 40px rgba(80,40,40,.12);
+  }
+  .group + .group { margin-top:16px; }
+  .group > label, .group > .title { display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .swatch { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line); cursor:pointer; padding:0; }
+  .swatch[aria-pressed="true"] { box-shadow:0 0 0 2px var(--ink); }
+  .chip { font:inherit; font-size:12px; padding:6px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .chip[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }
+  input[type="text"] { width:100%; font:inherit; font-size:14px; letter-spacing:.2em; text-transform:uppercase; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .check { display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; }
+  .hint { position:fixed; z-index:2; left:0; right:0; bottom:18px; text-align:center; font-size:12px; color:var(--muted); pointer-events:none; }
+  #fallback { display:none; position:fixed; inset:0; z-index:5; align-items:center; justify-content:center; text-align:center; padding:32px; font-size:15px; }
+
+
+  .panel { max-height:88vh; overflow:auto; }
+  details.group > summary { cursor:pointer; list-style:none; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  details.group > summary::-webkit-details-marker { display:none; }
+  details.group > summary::after { content:" +"; }
+  details.group[open] > summary::after { content:" –"; }
+  .sl { display:grid; grid-template-columns:78px 1fr; align-items:center; gap:8px; font-size:12px; margin:6px 0; letter-spacing:0; text-transform:none; color:var(--ink); }
+  .sl input[type="range"] { width:100%; accent-color:#2a1a1e; margin:0; }
+  .linkbtn { font:inherit; font-size:11px; letter-spacing:.1em; text-transform:uppercase; background:none; border:0; padding:4px 0; color:var(--muted); cursor:pointer; text-decoration:underline; }
+
+  @media (max-width:700px) {
+    .panel { right:10px; left:10px; top:auto; bottom:10px; transform:none; width:auto; padding:12px 14px; display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+    .group + .group { margin-top:0; }
+    .hint { display:none; }
+    header { top:16px; left:16px; }
+  }
+  header, .panel, .hint, body > button { display:none !important; }   /* cap stays on: no cap or spray buttons */
+  html, body, body * { background-color:transparent; }
+  body { background:none !important; }
+  canvas { touch-action:pan-y !important; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="fallback">This page needs WebGL and an internet connection (it loads the three.js library).</div>
+
+<header>
+  <h1>AURA</h1>
+  <p>Eau de Parfum · 3D preview</p>
+</header>
+
+<aside class="panel" aria-label="Customize the bottle">
+  <div class="group">
+    <span class="title">Liquid</span>
+    <div class="row" id="liquidRow"></div>
+  </div>
+  <div class="group">
+    <span class="title">Metal finish</span>
+    <div class="row" id="finishRow"></div>
+  </div>
+  <div class="group">
+    <label for="labelText">Label text</label>
+    <input id="labelText" type="text" value="AURA" maxlength="10" autocomplete="off">
+  </div>
+  <details class="group" id="lightBox">
+    <summary>Lighting</summary>
+    <label class="sl">Direction <input id="lAngle" type="range" min="-180" max="180" value="-58"></label>
+    <label class="sl">Height <input id="lHeight" type="range" min="0" max="85" value="40"></label>
+    <label class="sl">Brightness <input id="lBright" type="range" min="30" max="200" value="100"></label>
+    <label class="sl">Warmth <input id="lWarm" type="range" min="0" max="100" value="50"></label>
+    <label class="sl">Shadow <input id="lShade" type="range" min="0" max="100" value="55"></label>
+    <button class="linkbtn" id="lReset" type="button">Reset lighting</button>
+  </details>
+  <div class="group">
+    <label class="check"><input id="autoRotate" type="checkbox" checked> Auto-rotate</label>
+  </div>
+</aside>
+<div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- renderer, scene, camera ---------- */
+const stage = document.getElementById('stage');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.localClippingEnabled = true;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+// Background and the page's big headlines are painted in the scene: the glass needs something solid to look through
+const bg = document.createElement('canvas');
+let bgTex = null, items = [], art = { p: 0 };
+
+function paintBg() {
+  const w = window.innerWidth, h = window.innerHeight, r = Math.min(window.devicePixelRatio, 2);
+  if (bg.width !== w * r || bg.height !== h * r) { bg.width = w * r; bg.height = h * r; if (bgTex) { bgTex.dispose(); bgTex = null; } }
+  const c = bg.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0);
+  c.fillStyle = '#f4ece3'; c.fillRect(0, 0, w, h);
+  [[.5,.5,.5,'255,253,250',1],[.12,.82,.32,'233,196,190',.7],[.88,.16,.32,'236,214,176',.7]].forEach(([x,y,k,col,a]) => {
+    const g = c.createRadialGradient(x*w, y*h, 0, x*w, y*h, k*Math.max(w,h));
+    g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  });
+  // AURA's own backdrops, taken from the bottle's cut corners
+  const cut = (x, y, rw, rh, k) => { c.beginPath(); [[-rw+k,-rh],[rw-k,-rh],[rw,-rh+k],[rw,rh-k],[rw-k,rh],[-rw+k,rh],[-rw,rh-k],[-rw,-rh+k]].forEach(([dx,dy], i) => c[i ? 'lineTo' : 'moveTo'](x+dx, y+dy)); c.closePath(); };
+  const p = art.p, wide = w > 700;
+  if (wide && p > .01 && p < 1.99) {          // close-up: a tall ruby facet travels with that screen
+    const y = h * .5 + (1 - p) * h, rw = w * .2;
+    c.fillStyle = '#6e0a24'; cut(w * .73, y, rw, h * .39, rw * .36); c.fill();
+    c.strokeStyle = 'rgba(176,138,69,.8)'; c.lineWidth = 1; cut(w * .73, y, rw + 14, h * .39 + 14, rw * .38); c.stroke();
+  }
+  const a = Math.min(1, Math.max(0, p - 1));
+  if (a > .01) {                              // notes: gold facets ripple out from the bottle
+    c.save(); c.globalAlpha = a;
+    for (let i = 0; i < 4; i++) {
+      const r = h * (.2 + i * .085) * (.7 + .3 * a);
+      c.strokeStyle = `rgba(176,138,69,${.6 - i * .13})`; c.lineWidth = 1;
+      cut(w / 2, h / 2, r * .82, r, r * .36); c.stroke();
+    }
+    c.fillStyle = 'rgba(110,10,36,.05)'; cut(w / 2, h / 2, h * .164, h * .2, h * .072); c.fill();
+    c.restore();
+  }
+  c.fillStyle = '#6e0a24'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  items.forEach(t => { c.font = `400 ${t.size}px Marcellus, Georgia, serif`; c.letterSpacing = t.spacing; c.fillText(t.text, t.x, t.y); });
+  if (!bgTex) { bgTex = new THREE.CanvasTexture(bg); bgTex.colorSpace = THREE.SRGBColorSpace; scene.background = bgTex; }
+  bgTex.needsUpdate = true;
+}
+addEventListener('resize', paintBg);
+paintBg();
+
+/* ---------- photo-studio environment: dark room + bright soft boxes ---------- */
+// This is what the glass and gold reflect. Bright panels on a dark surround
+// are what give real product shots their crisp edge highlights.
+// Lighting settings (all driven by the sliders in the panel)
+const L = { angle: -58, height: 40, bright: 1, warm: 0.5, shade: 0.55 };
+const lightU = {
+  uLight: { value: new THREE.Vector3() },   // direction TO the key light, in camera space
+  uDark:  { value: new THREE.Vector3() },   // direction of the shadow side
+  uShade: { value: L.shade },
+};
+function lightVec() {
+  const az = THREE.MathUtils.degToRad(L.angle), el = THREE.MathUtils.degToRad(L.height);
+  return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+}
+function studio() {
+  const s = new THREE.Scene();
+  const warmTint = (k) => new THREE.Color(1, 1 - 0.38 * L.warm, 1 - 0.72 * L.warm).multiplyScalar(k * L.bright);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(60, 48, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#2e1f18'), side: THREE.BackSide })
+  );
+  s.add(dome);
+  const warmFloor = new THREE.Mesh(
+    new THREE.CircleGeometry(60, 48),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#4a3226'), side: THREE.DoubleSide })
+  );
+  warmFloor.rotation.x = -Math.PI / 2; warmFloor.position.y = -12;
+  s.add(warmFloor);
+  // soft box placed by direction (azimuth from the front, elevation) around the bottle
+  const box = (w, h, azDeg, elDeg, k, tinted = true) => {
+    const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg), R = 40;
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: tinted ? warmTint(k) : new THREE.Color(1, 1, 1).multiplyScalar(k * L.bright), side: THREE.DoubleSide })
+    );
+    m.position.set(R * Math.sin(az) * Math.cos(el), 4 + R * Math.sin(el), R * Math.cos(az) * Math.cos(el));
+    m.lookAt(0, 4, 0); s.add(m);
+  };
+  const A = L.angle, E = L.height;
+  box(26, 26, A,        E,        5);       // KEY: big soft box in the chosen direction
+  box(12, 40, A - 30,   8,        2.0);     // strip on the key side
+  box(30, 30, 0,        80,       2.4);     // soft overhead (keeps the gold alive from above)
+  box(34, 34, A * 0.25, 18,       1.5);     // wide soft front fill, leaning to the key side
+  box(14,  6, A - 150,  28,       3, false);// rim light behind, key side
+  box(30,  8, -A,       4,        0.45, false); // almost nothing on the opposite side
+  return s;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+let envTarget = null;
+function rebuildEnvironment() {
+  const next = pmrem.fromScene(studio(), 0.02);
+  scene.environment = next.texture;
+  if (envTarget) envTarget.dispose();
+  envTarget = next;
+  const v = lightVec();
+  lightU.uLight.value.copy(v);
+  lightU.uDark.value.set(-v.x, -v.y, 0).normalize();
+  lightU.uShade.value = L.shade;
+}
+rebuildEnvironment();
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 6.0, 0);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.enableZoom = false;   // wheel scrolls the page
+controls.minDistance = 18;
+controls.maxDistance = 56;
+controls.maxPolarAngle = Math.PI / 2 + 0.12;
+controls.autoRotateSpeed = 1.6;
+controls.autoRotate = false;
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+{
+  const aspect = camera.aspect;
+  const dist = aspect < 1 ? 48 / Math.sqrt(Math.max(aspect, 0.55)) : 44;
+  camera.position.set(2, 9, dist);
+}
+
+/* ---------- geometry helpers ---------- */
+function octagon(w, d, c) {
+  const x = w / 2, y = d / 2;
+  const s = new THREE.Shape();
+  s.moveTo(-x + c, -y);
+  s.lineTo( x - c, -y);
+  s.lineTo( x, -y + c);
+  s.lineTo( x,  y - c);
+  s.lineTo( x - c,  y);
+  s.lineTo(-x + c,  y);
+  s.lineTo(-x,  y - c);
+  s.lineTo(-x, -y + c);
+  s.closePath();
+  return s;
+}
+// Faceted block standing on y = 0, bevelled edges. Outer size is exactly w x h x d.
+function prism(w, d, c, h, bevel, segs = 5) {
+  const g = new THREE.ExtrudeGeometry(octagon(w - 2 * bevel, d - 2 * bevel, c), {
+    depth: h - 2 * bevel,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: segs,
+    curveSegments: 1,
+  });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, bevel, 0);
+  return g;
+}
+// Solid built from octagon cross-sections: [height, width, depth, corner cut]. Flat cut facets.
+function loft(sections) {
+  const rings = sections.map(([y, w, d, c]) => {
+    const x = w / 2, z = d / 2;
+    return [[-x + c, z], [x - c, z], [x, z - c], [x, -z + c], [x - c, -z], [-x + c, -z], [-x, -z + c], [-x, z - c]]
+      .map(([px, pz]) => [px, y, pz]);
+  });
+  const pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8, a = rings[k], b = rings[k + 1];
+    tri(a[i], a[j], b[j]); tri(a[i], b[j], b[i]);
+  }
+  const bot = rings[0], top = rings[rings.length - 1];
+  for (let i = 1; i < 7; i++) { tri(top[0], top[i], top[i + 1]); tri(bot[0], bot[i + 1], bot[i]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+function lathe(points, seg = 96) {
+  return new THREE.LatheGeometry(points.map(p => new THREE.Vector2(p[0], p[1])), seg);
+}
+
+/* ---------- materials ---------- */
+// Glass is two layers: a faint tint, plus a reflection-only layer that is ADDED on top
+// (black base colour + additive blending = only the studio lights reflecting, strongest at grazing edges).
+const tintMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffe9d6, transparent: true, opacity: 0.11,
+  roughness: 0, metalness: 0, depthWrite: false,
+});
+const reflMat = new THREE.MeshPhysicalMaterial({
+  color: 0x000000, transparent: true, blending: THREE.AdditiveBlending,
+  roughness: 0.0, metalness: 0, ior: 1.52, specularIntensity: 1,
+  envMapIntensity: 0.65, depthWrite: false, side: THREE.DoubleSide,
+});
+const baseTintMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffe6d0, transparent: true, opacity: 0.12,
+  roughness: 0, metalness: 0, depthWrite: false,
+});
+
+const liquidMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#a80a36'),
+  emissive: new THREE.Color('#24000a'),
+  transmission: 1, thickness: 2.0, ior: 1.33,
+  roughness: 0.02, metalness: 0,
+  attenuationColor: new THREE.Color('#5c0420'), attenuationDistance: 8,
+  envMapIntensity: 0.2, specularIntensity: 0.6,
+});
+
+// Light passing through the liquid: it glows where the path through it is short (side facets, near the
+// floor) and stays deep in the thick middle. The glow takes the liquid's own colour, so swatches still work.
+liquidMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position;');
+  sh.uniforms.uLight = lightU.uLight; sh.uniforms.uShade = lightU.uShade;
+  sh.fragmentShader = 'varying vec3 vP;\nuniform vec3 uLight; uniform float uShade;\n' + sh.fragmentShader;
+  sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+    float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
+    outgoingLight *= mix(0.55, 1.05, smoothstep(0.55, 0.95, facing));
+    outgoingLight *= vP.x < -1.5 && vP.y > 0.9 ? 0.72 : 1.0;                 // left side was reading pale pink
+    float lam = dot(normalize(normal), normalize(uLight));
+    outgoingLight *= mix(1.0 - 0.6 * uShade, 1.0, smoothstep(-0.35, 0.8, lam));
+    float side = smoothstep(1.5, 2.55, abs(vP.x));                       // thin edges of the block
+    float low = 1.0 - smoothstep(0.1, 2.4, vP.y);                        // light coming up through the base
+    float mid = smoothstep(0.4, 2.2, vP.y) * (1.0 - smoothstep(3.0, 5.6, vP.y));
+    float glow = side * (0.15 + 0.85 * mid) * (vP.x > 0.0 ? 0.6 : 0.0) + low * 0.16;
+    outgoingLight += diffuseColor.rgb * glow;
+    outgoingLight *= vec3(0.96, 0.9, 1.02);                              // slightly deeper, less brown
+    #include <opaque_fragment>`);
+};
+const meniscusMat = new THREE.MeshPhysicalMaterial({
+  color: 0x000000, transparent: true, blending: THREE.AdditiveBlending,
+  roughness: 0.02, metalness: 0, envMapIntensity: 1.8, depthWrite: false,
+});
+
+const metalMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#f0c85a'), metalness: 1, roughness: 0.2,
+  clearcoat: 0.4, clearcoatRoughness: 0.08, envMapIntensity: 2.3,
+  emissive: new THREE.Color('#8a6418'), emissiveIntensity: 0.8,
+});
+
+const tubeMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#ffc6d0'), roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4,
+  emissive: new THREE.Color('#7a3a48'), emissiveIntensity: 0.35,
+});
+
+
+// Dark layer for the glass: real glass doesn't only add highlights, it also darkens where it bends light
+// away (facet edges, silhouettes, the heavy bottom rim). Alpha grows toward grazing angles.
+function edgeShadow({ color, power = 2, strength = 0.5, bottom = 0, clipBelow = -1, k = 0.6 }) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(color) }, uPower: { value: power },
+      uStrength: { value: strength }, uBottom: { value: bottom }, uClip: { value: clipBelow },
+      uSide: lightU.uShade, uDark: lightU.uDark, uK: { value: k },   // overall glass-shadow strength
+    },
+    vertexShader: `
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = -mv.xyz; vY = position.y;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor, uDark; uniform float uPower, uStrength, uBottom, uClip, uSide, uK;
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        if (vY < uClip) discard;
+        vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        float f = 1.0 - abs(dot(n, normalize(vV)));
+        float dark = smoothstep(-0.7, 0.5, dot(n, uDark));   // 0 = lit side (top left), 1 = shadow side (bottom right)
+        float a = uStrength * pow(f, uPower) * mix(0.3, 1.0, dark);
+        a += uBottom * (1.0 - smoothstep(0.0, 0.5, vY));
+        a += uSide * smoothstep(0.25, 0.85, dot(n, uDark));
+        gl_FragColor = vec4(uColor, clamp(a * uK, 0.0, 0.9));
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+}
+
+// Limit how bright a reflection layer can get, so a flat facet facing a soft box can't wash out the liquid
+function capReflection(mat, max) {
+  mat.side = THREE.FrontSide;
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+      `outgoingLight = min(outgoingLight, vec3(${max.toFixed(3)}));\n#include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'cap-reflection-' + max;
+}
+
+/* ---------- the bottle ---------- */
+const bottle = new THREE.Group();
+scene.add(bottle);
+
+// Proportions measured from the reference photo (width = 6 units)
+const W = 6.0, D = 3.4, CUT = 0.85, H = 8.2, BEV = 0.42;
+const BASE_H = 1.7, WALL = 0.55;
+const bodyGeo = loft([
+  [0.00, 5.10, 2.5, 0.70], [0.42, 6.00, 3.4, 0.85], [7.45, 6.00, 3.4, 0.85],
+  [7.92, 5.55, 3.0, 0.80], [H,    4.60, 2.4, 0.65],
+]);   // 1 bevel segment = flat cut facets, like gem-cut glass
+
+// Outer glass shell: tint + reflections + facet edge lines
+const bodyTint = new THREE.Mesh(bodyGeo, tintMat);       bodyTint.renderOrder = 3;
+const bodyReflMat = reflMat.clone();
+bodyReflMat.envMapIntensity = 0.45;
+bodyReflMat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -BASE_H)];   // keep only the glass above the base
+capReflection(bodyReflMat, 0.05);
+const bodyRefl = new THREE.Mesh(bodyGeo, bodyReflMat);       bodyRefl.renderOrder = 5;
+bottle.add(bodyTint, bodyRefl);
+const edges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(bodyGeo, 25),
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 })
+);
+edges.renderOrder = 6;
+bottle.add(edges);
+
+// Thick solid glass base: about a third of the body height in the photo
+// Thick base: clear glass with a faint warm body colour (no painted detail)
+const baseGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd9bdb3, transparent: true, opacity: 0.24, roughness: 0.02, metalness: 0,
+  depthWrite: false, side: THREE.DoubleSide,
+});
+const baseClip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), BASE_H)];
+baseGlassMat.clippingPlanes = baseClip;
+const base = new THREE.Mesh(bodyGeo, baseGlassMat);
+
+const baseReflMat = reflMat.clone(); baseReflMat.envMapIntensity = 0.6; baseReflMat.clippingPlanes = baseClip;
+const baseRefl = new THREE.Mesh(base.geometry, baseReflMat); baseRefl.renderOrder = 5;
+// Refracting base: each pixel's ray bends into the glass block, bounces between its flat faces
+// and leaves again. The block is convex, so the exit point is found directly from its face planes.
+const planes = [];
+{
+  const side = (w, d, c) => [[1,0,w/2],[-1,0,w/2],[0,1,d/2],[0,-1,d/2],
+    ...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b]) => [a*Math.SQRT1_2, b*Math.SQRT1_2, (w/2+d/2-c)*Math.SQRT1_2])];
+  const lo = side(5.10, 2.5, 0.70), hi = side(6.00, 3.4, 0.85);
+  hi.forEach(([x, z, o]) => planes.push(new THREE.Vector4(x, 0, z, o)));
+  hi.forEach(([x, z, o], i) => {                       // bottom chamfers
+    const run = o - lo[i][2], n = new THREE.Vector3(x * 0.42, -run, z * 0.42).normalize();
+    planes.push(new THREE.Vector4(n.x, n.y, n.z, n.dot(new THREE.Vector3(x * o, 0.42, z * o))));
+  });
+  planes.push(new THREE.Vector4(0, -1, 0, 0), new THREE.Vector4(0, 1, 0, BASE_H));
+}
+const refractMat = new THREE.ShaderMaterial({
+  uniforms: { uP: { value: planes }, uLiquid: { value: liquidMat.color } },
+  vertexShader: `
+    varying vec3 vPos, vCam, vN;
+    void main() {
+      vPos = position; vN = normal;
+      vCam = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    #define N ${planes.length}
+    uniform vec4 uP[N]; uniform vec3 uLiquid;
+    varying vec3 vPos, vCam, vN;
+    // What a ray sees once it leaves the glass: the cream studio, with soft boxes and darker gaps.
+    vec3 room(vec3 d) {
+      float az = atan(d.x, d.z);
+      vec3 c = mix(vec3(0.45, 0.30, 0.25), vec3(0.86, 0.76, 0.69), smoothstep(-0.7, 0.1, d.y));
+      c = mix(c, vec3(1.05, 1.02, 1.0), smoothstep(0.55, 0.9, sin(az * 3.0 + 1.2)) * smoothstep(-0.75, -0.2, d.y));
+      c *= 1.0 - 0.45 * smoothstep(0.6, 0.95, sin(az * 5.0 - 0.7));
+      return c;
+    }
+    vec3 trace(vec3 o, vec3 d, float ior) {
+      float tint = 0.0;
+      for (int b = 0; b < 5; b++) {
+        float best = 1e5; vec3 n = vec3(0.0, 1.0, 0.0); int face = 0;
+        for (int i = 0; i < N; i++) {
+          float den = dot(uP[i].xyz, d);
+          if (den > 1e-4) {
+            float t = (uP[i].w - dot(uP[i].xyz, o)) / den;
+            if (t < best) { best = t; n = uP[i].xyz; face = i; }
+          }
+        }
+        o += d * max(best, 0.0);
+        // the top face of the base touches the liquid: the ray picks up its colour
+        if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);
+        vec3 out_ = refract(d, -n, ior);
+        if (dot(out_, out_) > 0.0) return room(out_) * mix(vec3(1.0), uLiquid + 0.45, tint);
+        d = reflect(d, n);                    // trapped: total internal reflection
+        tint = min(tint + 0.12, 0.4);
+      }
+      return room(d) * 0.7;
+    }
+    void main() {
+      vec3 v = normalize(vPos - vCam), n = normalize(vN);
+      float f = 0.04 + 0.96 * pow(1.0 - clamp(-dot(v, n), 0.0, 1.0), 5.0);
+      vec3 c;                                   // slightly different bend per colour (dispersion)
+      for (int k = 0; k < 3; k++) {
+        float ior = 1.50 + 0.004 * float(k);
+        c[k] = trace(vPos, refract(v, n, 1.0 / ior), ior)[k];
+      }
+      gl_FragColor = vec4(mix(c, room(reflect(v, n)) * 1.15, f), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+const refractGeo = loft([[0.00, 5.10, 2.5, 0.70], [0.42, 6.00, 3.4, 0.85], [BASE_H, 6.00, 3.4, 0.85]]);
+bottle.add(new THREE.Mesh(refractGeo, refractMat));
+
+// Inner cavity wall (gives real wall thickness) – the liquid sits inside it
+const CAV = { w: W - 2 * WALL, d: D - 2 * WALL, c: CUT - 0.35, h: H - BASE_H - 0.3, bev: 0.3 };
+const cavReflMat = reflMat.clone(); cavReflMat.envMapIntensity = 0.18;
+capReflection(cavReflMat, 0.035);
+// Inside of the glass: the walls turn into the floor through a rounded curve (radius R).
+const inner = (grow, top) => {
+  const R = 0.9, rows = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14 * Math.PI / 2, inset = R * (1 - Math.sin(t));
+    rows.push([R * (1 - Math.cos(t)), 5.16 - 2 * inset + grow, 2.24 - 2 * inset * 0.5 + grow, 0.55 - inset * 0.2]);
+  }
+  rows.push([top - 0.35, 5.32 + grow, 2.3 + grow, 0.55], [top, 4.80 + grow, 1.9 + grow, 0.45]);
+  return toCreasedNormals(loft(rows), Math.PI / 7);   // smooth along the curve, facet edges stay sharp
+};
+const cavity = new THREE.Mesh(inner(0.1, CAV.h), cavReflMat);
+cavity.position.y = BASE_H; cavity.renderOrder = 5;
+bottle.add(cavity);
+
+// Gloss on the inner curve: a real reflection. Low strip lights that only this surface sees;
+// they sit below the horizon, so only the downward-turning curve can mirror them.
+const glossRoom = new THREE.Scene();
+// Segments all the way round, so the corners of the curve catch light too; brightest on the key (left) side.
+for (let azDeg = -180; azDeg < 180; azDeg += 15) {
+  const az = THREE.MathUtils.degToRad(azDeg), R = 40;
+  const k = 1.2 + 3.0 * Math.max(0, Math.cos(az + 0.9)) ** 2;
+  [[-38, 0.35], [-47, 1], [-58, 0.35]].forEach(([elDeg, f]) => {
+    const el = THREE.MathUtils.degToRad(elDeg);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(R * Math.cos(el) * 0.27, 7),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.9, 0.84).multiplyScalar(k * f), side: THREE.DoubleSide }));
+    m.position.set(R * Math.sin(az) * Math.cos(el), R * Math.sin(el), R * Math.cos(az) * Math.cos(el));
+    m.lookAt(0, 0, 0); glossRoom.add(m);
+  });
+}
+const glossMat = reflMat.clone();
+glossMat.side = THREE.FrontSide;
+glossMat.envMap = pmrem.fromScene(glossRoom, 0.02).texture;
+glossMat.envMapIntensity = 2.0;
+glossMat.roughness = 0.16;
+const gloss = new THREE.Mesh(inner(0.05, CAV.h), glossMat);
+gloss.position.y = BASE_H + 0.02; gloss.renderOrder = 7;
+bottle.add(gloss);
+
+// Liquid fills almost to the shoulder
+const LIQ = { w: CAV.w - 0.12, d: CAV.d - 0.12, c: CAV.c - 0.08, h: CAV.h - 0.25, bev: 0.26 };
+const liquid = new THREE.Mesh(inner(0, LIQ.h), liquidMat);
+liquid.position.y = BASE_H + 0.06;
+bottle.add(liquid);
+const surf = new THREE.Mesh(new THREE.ShapeGeometry(octagon(4.7, 1.8, 0.45)), meniscusMat);
+surf.rotation.x = -Math.PI / 2; surf.position.y = BASE_H + 0.06 + LIQ.h + 0.005; surf.renderOrder = 5;
+bottle.add(surf);
+
+// Thin dip tube from the pump to the bottom, visible from every side
+const yTop = H + 1.7, yBot = BASE_H + 0.35;
+const tubeCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3( 0.00, yTop, 0.00),
+  new THREE.Vector3( 0.00, H - 0.3, 0.00),
+  new THREE.Vector3(-0.10, yBot + (H - yBot) * 0.6, 0.03),
+  new THREE.Vector3(-0.30, yBot + (H - yBot) * 0.3, 0.10),
+  new THREE.Vector3(-0.55, yBot, 0.20),
+]);
+const tube = new THREE.Mesh(new THREE.TubeGeometry(tubeCurve, 96, 0.06, 12, false), tubeMat);
+bottle.add(tube);
+
+// Gold collar (a plain turned ring with chamfers, as in the photo)
+const collar = new THREE.Mesh(lathe([
+  [0.0, 0.0], [0.70, 0.0], [0.74, 0.05], [0.74, 1.25], [0.70, 1.30], [0.0, 1.30],
+]), metalMat);
+collar.position.y = H;
+bottle.add(collar);
+// Gold pump / actuator
+const pump = new THREE.Mesh(lathe([
+  [0.0, 0.0], [0.48, 0.0], [0.48, 1.18], [0.44, 1.25], [0.0, 1.25],
+]), metalMat);
+pump.position.y = H + 1.3;
+bottle.add(pump);
+// Spray hole (light, as in the photo)
+const nozzle = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.11, 0.1, 24),
+  new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.4 })
+);
+nozzle.rotation.x = Math.PI / 2;
+nozzle.position.set(0, H + 1.3 + 0.88, 0.47);
+bottle.add(nozzle);
+
+// Clear over-cap: a thick glass block floating above the collar
+const CAP = { w: 3.9, d: 3.4, c: 0.95, h: 1.85, bev: 0.3 };
+const capY = H + 1.18;
+const capGeo = prism(CAP.w, CAP.d, CAP.c, CAP.h, CAP.bev, 1);
+const capTint = new THREE.Mesh(capGeo, tintMat);   capTint.position.y = capY; capTint.renderOrder = 3;
+const capReflMat = reflMat.clone(); capReflMat.envMapIntensity = 1.8;
+const capRefl = new THREE.Mesh(capGeo, capReflMat);   capRefl.position.y = capY; capRefl.renderOrder = 5;
+const capInner = new THREE.Mesh(prism(1.7, 1.7, 0.4, 1.3, 0.12, 1), capReflMat);
+capInner.position.y = capY; capInner.renderOrder = 5;
+const capEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(capGeo, 25),
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })
+);
+capEdges.position.y = capY; capEdges.renderOrder = 6;
+// Refracting cap: same ray tracing as the base. The gold pump and collar are traced too, so the glass
+// bends and repeats them.
+{
+  const x = CAP.w / 2, z = CAP.d / 2, b = CAP.bev, h = CAP.h, q = Math.SQRT1_2;
+  const sides = [[1,0,x],[-1,0,x],[0,1,z],[0,-1,z],
+    ...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,c]) => [a*q, c*q, (x+z-CAP.c)*q])];
+  const cp = sides.map(([nx, nz, o]) => new THREE.Vector4(nx, 0, nz, o));
+  sides.forEach(([nx, nz, o]) => {                      // top and bottom bevels
+    cp.push(new THREE.Vector4(nx*q,  q, nz*q, (o - b + h) * q));
+    cp.push(new THREE.Vector4(nx*q, -q, nz*q, (o - b) * q));
+  });
+  cp.push(new THREE.Vector4(0, -1, 0, 0), new THREE.Vector4(0, 1, 0, h));
+  const geo = loft([[0, CAP.w - 2*b, CAP.d - 2*b, CAP.c - 0.6*b], [b, CAP.w, CAP.d, CAP.c],
+    [h - b, CAP.w, CAP.d, CAP.c], [h, CAP.w - 2*b, CAP.d - 2*b, CAP.c - 0.6*b]]);
+
+  const gold = `
+    uniform vec3 uGold, uAway;   // uAway: how far the cap has moved from the bottle
+    // distance to an upright cylinder (radius r, from y0 to y1), or -1
+    float cyl(vec3 o, vec3 d, float r, float y0, float y1) {
+      float a = dot(d.xz, d.xz), bb = dot(o.xz, d.xz), c = dot(o.xz, o.xz) - r*r, k = bb*bb - a*c;
+      if (k < 0.0 || a < 1e-5) return -1.0;
+      float t = (-bb - sqrt(k)) / a, y = o.y + d.y * t;
+      return (t > 0.0 && y > y0 && y < y1) ? t : -1.0;
+    }
+    float metal(vec3 o, vec3 d, out vec3 col) {
+      o += uAway;
+      float t = cyl(o, d, 0.50, 0.12, 1.30), u = cyl(o, d, 0.74, -1.18, 0.12);
+      if (u > 0.0 && (t < 0.0 || u < t)) t = u;
+      if (t < 0.0) return -1.0;
+      vec3 p = o + d * t, n = normalize(vec3(p.x, 0.0, p.z));
+      float az = atan(reflect(d, n).x, reflect(d, n).z);
+      col = uGold * (0.45 + 0.9 * smoothstep(-0.2, 1.0, sin(az * 2.0 + 1.0))) + 0.5 * pow(max(sin(az * 2.0 + 1.0), 0.0), 12.0);
+      if (p.z > 0.0 && length(p.xy - vec2(0.0, 0.98)) < 0.09) col = vec3(0.82, 0.8, 0.74);
+      return t;
+    }
+    vec3 room(vec3 d) {`;
+  const fs = refractMat.fragmentShader
+    .replace(`#define N ${planes.length}`, `#define N ${cp.length}`)
+    .replace('vec3 room(vec3 d) {', gold)
+    .replace('vec3 c = mix(vec3(0.45, 0.30, 0.25), vec3(0.86, 0.76, 0.69)', 'vec3 c = mix(vec3(0.62, 0.52, 0.46), vec3(0.90, 0.83, 0.78)')
+    .replace('o += d * max(best, 0.0);', 'vec3 g; float tg = metal(o, d, g);\n        if (tg > 0.0 && tg < best) return b == 0 ? g : mix(room(d), g, 0.25);\n        o += d * max(best, 0.0);')
+    .replace('// the top face of the base touches the liquid: the ray picks up its colour', '')
+    .replace('if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);', '')
+    .replace('if (dot(out_, out_) > 0.0) return room(out_) * mix(vec3(1.0), uLiquid + 0.45, tint);',
+             'if (dot(out_, out_) > 0.0) { vec3 g2; return metal(o + out_ * 0.01, out_, g2) > 0.0 ? mix(room(out_), g2, b == 0 ? 1.0 : 0.25) : room(out_); }');
+  const capMat = new THREE.ShaderMaterial({
+    uniforms: { uP: { value: cp }, uLiquid: { value: liquidMat.color }, uGold: { value: metalMat.color }, uAway: { value: new THREE.Vector3() } },
+    vertexShader: refractMat.vertexShader.replace('position, 1.0);\n    }', 'position, 1.0);\n    }'),
+    fragmentShader: fs,
+  });
+  // normals and positions are in the cap's own space, which starts at capY
+  const glass = new THREE.Mesh(geo, capMat);
+  glass.position.y = capY;
+  bottle.add(glass);
+
+  // Cap off / on: it lifts clear of the pump, then travels down to stand beside the bottle.
+  const home = new THREE.Vector3(0, capY, 0), up = new THREE.Vector3(0, capY + 2.2, 0),
+        side = new THREE.Vector3(5.3, 0.02, 0.6), sideUp = new THREE.Vector3(5.3, capY + 2.2, 0.6);
+  const path = new THREE.CubicBezierCurve3(home, up, sideUp, side);
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.textContent = 'Remove cap';
+  btn.style.cssText = 'position:fixed;left:calc(50% - 160px);bottom:44px;z-index:5;padding:10px 18px;border:1px solid #5c0420;border-radius:999px;background:#fff;color:#5c0420;font:600 14px sans-serif;cursor:pointer';
+  document.body.appendChild(btn);
+  let off = false, t = 0, last = performance.now();
+  btn.addEventListener('click', () => { off = !off; btn.textContent = off ? 'Put cap back' : 'Remove cap'; });
+  const step = (now) => {
+    t = THREE.MathUtils.clamp(t + (off ? 1 : -1) * Math.min(now - last, 50) / 1300, 0, 1);
+    last = now;
+    path.getPoint(t * t * (3 - 2 * t), glass.position);
+    capMat.uniforms.uAway.value.subVectors(glass.position, home);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+
+// Shadow layers (rendered between the tint and the bright reflections)
+{
+  const mk = (geo, mat, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.renderOrder = 4; bottle.add(m); return m; };
+  // outer shell above the base: thin dark lines along facets and silhouette
+  mk(bodyGeo, edgeShadow({ color: 0x3a2116, power: 3.0, strength: 0.5, clipBelow: BASE_H }));
+  // inner cavity wall: glass casts a deep wine-coloured shadow onto the liquid near its walls
+  mk(cavity.geometry, edgeShadow({ color: 0x4a0818, power: 2.0, strength: 0.5 }), BASE_H);
+
+}
+
+
+// Label on the front: plain cream rectangle, just like the photo
+const labelCanvas = document.createElement('canvas');
+labelCanvas.width = 1024; labelCanvas.height = 544;
+const labelTex = new THREE.CanvasTexture(labelCanvas);
+labelTex.colorSpace = THREE.SRGBColorSpace;
+labelTex.anisotropy = 8;
+function drawLabel(text) {
+  const w = labelCanvas.width, h = labelCanvas.height;
+  const c = labelCanvas.getContext('2d');
+  c.fillStyle = '#f0e4cf'; c.fillRect(0, 0, w, h);
+  const t = (text || ' ').toUpperCase();
+  const size = t.length > 6 ? 140 : 190;
+  c.font = `700 ${size}px "Optima","Futura","Avenir Next","Trebuchet MS",sans-serif`;
+  c.textBaseline = 'middle'; c.fillStyle = '#050303';
+  const gap = size * 0.2;
+  const chars = [...t];
+  const ws = chars.map(ch => c.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
+  let x = (w - total) / 2;
+  chars.forEach((ch, i) => { c.fillText(ch, x, h / 2 + 8); x += ws[i] + gap; });
+  labelTex.needsUpdate = true;
+}
+drawLabel('AURA');
+const label = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.4, 1.275),
+  new THREE.MeshPhysicalMaterial({ map: labelTex, roughness: 0.5, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 0.5, emissive: 0xffffff, emissiveMap: labelTex, emissiveIntensity: 1.2 })
+);
+label.position.set(0, 5.24, D / 2 + 0.012);
+bottle.add(label);
+
+// Spray: press the button (or the gold pump). The pump goes down, mist leaves the nozzle and the
+// liquid level drops. The liquid is rebuilt at its new height so the curved floor keeps its shape.
+{
+  // Mist in two layers: soft haze puffs that swell and dissolve, and a few fine bright droplets.
+  const mistColor = { value: new THREE.Color() };
+  function layer(count, o) {
+    const pos = new Float32Array(count * 3), size = new Float32Array(count), alpha = new Float32Array(count);
+    const parts = Array.from({ length: count }, () => ({ v: new THREE.Vector3(), age: 1, life: 0, seed: Math.random() * 6.28 }));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uColor: mistColor, uScale: { value: 1 }, uSoft: { value: o.soft } },
+      vertexShader: `
+        attribute float aSize, aAlpha; varying float vA; uniform float uScale;
+        void main() {
+          vA = aAlpha;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = aSize * uScale / -mv.z;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        varying float vA; uniform vec3 uColor; uniform float uSoft;
+        void main() {
+          float r = length(gl_PointCoord - 0.5) * 2.0;
+          if (r > 1.0) discard;
+          gl_FragColor = vec4(uColor, vA * pow(1.0 - r, uSoft));
+          #include <colorspace_fragment>
+        }`,
+    });
+    const points = new THREE.Points(geo, mat);
+    points.frustumCulled = false; points.renderOrder = 8;
+    bottle.add(points);
+    let next = 0;
+    return {
+      emit(n, y) {
+        for (let k = 0; k < n; k++) {
+          const i = next; next = (next + 1) % count;
+          const q = parts[i], a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * o.cone;
+          pos.set([0, y, 0.55], i * 3);
+          q.v.set(Math.cos(a) * r, Math.sin(a) * r + 0.07, 1).multiplyScalar(o.speed * (0.55 + Math.random() * 0.75));
+          q.age = 0; q.life = o.life * (0.6 + Math.random() * 0.8);
+        }
+      },
+      update(dt, time) {
+        mat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+        for (let i = 0; i < count; i++) {
+          const q = parts[i];
+          if (q.age >= q.life) { alpha[i] = 0; continue; }
+          q.age += dt;
+          const t = Math.min(q.age / q.life, 1);
+          q.v.multiplyScalar(Math.exp(-o.drag * dt));             // air stops the spray quickly
+          q.v.x += Math.sin(time * 2.3 + q.seed * 3 + pos[i * 3 + 1] * 2) * o.swirl * dt;
+          q.v.y += (Math.cos(time * 1.9 + q.seed * 2 + pos[i * 3 + 2] * 2) * o.swirl - o.fall) * dt;
+          pos[i * 3] += q.v.x * dt; pos[i * 3 + 1] += q.v.y * dt; pos[i * 3 + 2] += q.v.z * dt;
+          size[i] = o.size0 + (o.size1 - o.size0) * Math.sqrt(t);  // puffs swell
+          alpha[i] = o.alpha * Math.min(1, t * 12) * (1 - t) ** 1.5;
+        }
+        for (const k of ['position', 'aSize', 'aAlpha']) geo.attributes[k].needsUpdate = true;
+      },
+    };
+  }
+  const haze = layer(700, { cone: 0.34, speed: 9, drag: 3.2, swirl: 1.5, fall: 0.15, life: 1.9, size0: 0.15, size1: 1.7, alpha: 0.13, soft: 1.4 });
+  const drops = layer(500, { cone: 0.42, speed: 11, drag: 3.0, swirl: 0.8, fall: 0.7, life: 1.0, size0: 0.07, size1: 0.045, alpha: 0.7, soft: 0.6 });
+  let burst = 0;   // seconds of spraying left
+
+  const FULL = LIQ.h, EMPTY = 1.0, PER_PRESS = (FULL - EMPTY) / 20;   // 20 presses empty it
+  let level = FULL, shown = FULL, press = 0, next = 0, last = performance.now();
+  const pumpY = pump.position.y, nozzleY = nozzle.position.y;
+
+  const ui = (text, top) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text;
+    b.style.cssText = `position:fixed;left:calc(50% + ${top === 134 ? -5 : 80}px);bottom:44px;z-index:5;padding:10px 18px;border:1px solid #5c0420;border-radius:999px;background:#5c0420;color:#fff;font:600 14px sans-serif;cursor:pointer`;
+    document.body.appendChild(b);
+    return b;
+  };
+  const sprayBtn = ui('Spray', 134), refill = ui('Refill', 184);
+  refill.style.background = '#fff'; refill.style.color = '#5c0420';
+  const capBtn = () => [...document.querySelectorAll('button')].find(b => b.textContent === 'Remove cap');
+
+  // Spray sound, made in code (filtered noise), so there is no audio file to host.
+  let audio;
+  // Three sounds to choose from: [length, low cut, high cut, peak, body, fade start]
+  const SOUNDS = {
+    'Soft':  [0.55, 1200, 5500, 0.16, 0.11, 0.26],
+    'Crisp': [0.40, 3800, 12000, 0.28, 0.13, 0.20],
+    'Pump':  [0.40, 2400, 8000, 0.24, 0.12, 0.20],   // adds the click of the pump
+  };
+  let sound = 'Crisp';   // chosen by the owner
+  function hiss() {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const [len, low, high, peak, body, end] = SOUNDS[sound];
+    const t = audio.currentTime + (sound === 'Pump' ? 0.05 : 0);
+    const buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = audio.createBufferSource(); src.buffer = buf;
+    const hp = audio.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = low;
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = high;
+    const vol = audio.createGain();
+    vol.gain.setValueAtTime(0, t);
+    vol.gain.linearRampToValueAtTime(peak, t + (sound === 'Soft' ? 0.07 : 0.02));
+    vol.gain.setTargetAtTime(body, t + 0.08, 0.08);
+    vol.gain.setTargetAtTime(0, t + end, 0.05);
+    src.connect(hp).connect(lp).connect(vol).connect(audio.destination);
+    src.start(t);
+    if (sound === 'Pump') {                                   // short low knock
+      const o = audio.createOscillator(), g = audio.createGain(), c = audio.currentTime;
+      o.frequency.setValueAtTime(320, c); o.frequency.exponentialRampToValueAtTime(90, c + 0.05);
+      g.gain.setValueAtTime(0.25, c); g.gain.exponentialRampToValueAtTime(0.001, c + 0.07);
+      o.connect(g).connect(audio.destination); o.start(c); o.stop(c + 0.08);
+    }
+  }
+  function spray() {
+    if (capBtn()) { capBtn().click(); setTimeout(spray, 1500); return; }   // cap comes off first
+    press = 1;
+    if (level <= EMPTY + 0.001) { sprayBtn.textContent = 'Empty'; return; }
+    level = Math.max(EMPTY, level - PER_PRESS);
+    mistColor.value.copy(liquidMat.color).lerp(new THREE.Color(1, 1, 1), 0.5);
+    burst = 0.3;
+    hiss();
+  }
+  sprayBtn.addEventListener('click', spray);
+  refill.addEventListener('click', () => { level = FULL; sprayBtn.textContent = 'Spray'; });
+
+  // tapping the gold pump itself also sprays (a drag still rotates the bottle)
+  const ray = new THREE.Raycaster(), down = new THREE.Vector2();
+  renderer.domElement.addEventListener('pointerdown', e => down.set(e.clientX, e.clientY));
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || capBtn()) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+    if (ray.intersectObject(pump).length) spray();
+  });
+
+  const step = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    press = Math.max(0, press - dt * 3.5);
+    const dip = 0.22 * Math.sin(Math.min(press, 1) * Math.PI);
+    pump.position.y = pumpY - dip; nozzle.position.y = nozzleY - dip;
+    if (Math.abs(shown - level) > 0.001) {
+      shown += (level - shown) * Math.min(1, dt * 6);
+      liquid.geometry.dispose(); liquid.geometry = inner(0, shown);
+      surf.position.y = BASE_H + 0.06 + shown + 0.005;
+    }
+    if (burst > 0) {
+      burst -= dt;
+      haze.emit(Math.ceil(dt * 800), nozzle.position.y - 0.02);
+      drops.emit(Math.ceil(dt * 500), nozzle.position.y - 0.02);
+    }
+    haze.update(dt, now / 1000);
+    drops.update(dt, now / 1000);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Soft contact shadow
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = shadowCanvas.height = 256;
+{
+  const c = shadowCanvas.getContext('2d');
+  const g = c.createRadialGradient(128, 128, 10, 128, 128, 128);
+  g.addColorStop(0, 'rgba(60,20,28,0.46)');
+  g.addColorStop(0.55, 'rgba(60,20,28,0.16)');
+  g.addColorStop(1, 'rgba(60,20,28,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+}
+const shadow = new THREE.Mesh(
+  new THREE.CircleGeometry(8.5, 64),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = -0.01;
+scene.add(shadow);
+
+/* ---------- controls UI ---------- */
+const liquids = [
+  { name: 'Ruby',     color: '#a80a36', att: '#5c0420' },
+  { name: 'Amber',    color: '#d98a1f', att: '#9a5500' },
+  { name: 'Rose',     color: '#e0708a', att: '#b03a5a' },
+  { name: 'Emerald',  color: '#12805a', att: '#075238' },
+  { name: 'Sapphire', color: '#2457b8', att: '#0f2f78' },
+  { name: 'Clear',    color: '#f4f8fa', att: '#dfe9ee' },
+];
+const finishes = [
+  { name: 'Gold',      color: '#f0c85a' },
+  { name: 'Silver',    color: '#d4d8de' },
+  { name: 'Rose gold', color: '#e0a58f' },
+];
+
+const liquidRow = document.getElementById('liquidRow');
+liquids.forEach((l, i) => {
+  const b = document.createElement('button');
+  b.className = 'swatch'; b.type = 'button';
+  b.style.background = l.color; b.title = l.name; b.setAttribute('aria-label', l.name + ' liquid');
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  b.addEventListener('click', () => {
+    liquidMat.color.set(l.color);
+    liquidMat.attenuationColor.set(l.att);
+    [...liquidRow.children].forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  });
+  liquidRow.appendChild(b);
+});
+
+const finishRow = document.getElementById('finishRow');
+finishes.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.type = 'button'; b.textContent = f.name;
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+  b.addEventListener('click', () => {
+    metalMat.color.set(f.color);
+    [...finishRow.children].forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  });
+  finishRow.appendChild(b);
+});
+
+document.getElementById('labelText').addEventListener('input', e => drawLabel(e.target.value));
+document.getElementById('autoRotate').addEventListener('change', e => { controls.autoRotate = e.target.checked; });
+
+
+/* ---------- lighting controls ---------- */
+{
+  const ids = { lAngle: 'angle', lHeight: 'height', lBright: 'bright', lWarm: 'warm', lShade: 'shade' };
+  const scale = { angle: 1, height: 1, bright: 0.01, warm: 0.01, shade: 0.01 };
+  const defaults = { angle: -58, height: 40, bright: 1, warm: 0.5, shade: 0.55 };
+  let pending = false;
+  const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; rebuildEnvironment(); }); };
+  Object.entries(ids).forEach(([id, key]) => {
+    document.getElementById(id).addEventListener('input', e => { L[key] = parseFloat(e.target.value) * scale[key]; schedule(); });
+  });
+  document.getElementById('lReset').addEventListener('click', () => {
+    Object.assign(L, defaults);
+    Object.entries(ids).forEach(([id, key]) => { document.getElementById(id).value = defaults[key] / scale[key]; });
+    schedule();
+  });
+  if (window.innerWidth > 700) document.getElementById('lightBox').open = true;
+}
+
+/* ---------- loop ---------- */
+// One pose per screen. The cap stays on.
+//             lean, place (part of screen width), size
+const POSES = [[ 0,     0,     1   ],   // centred
+               [ 0.07,  0.23,  1.7 ],   // close-up on the ruby facet
+               [ 0,     0,     1.05]];  // centred and upright inside the gold facets
+let want = 0, at = 0, then = performance.now();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.__pose = v => { want = Math.min(POSES.length - 1, Math.max(0, v)); };
+(function move(now = performance.now()) {
+  const dt = Math.min((now - then) / 1000, 1); then = now;
+  at += (want - at) * (calm ? 1 : 1 - Math.exp(-Math.max(dt, 0) * 5));
+  const i = Math.min(Math.floor(at), POSES.length - 2), f = at - i, e = f * f * (3 - 2 * f);
+  const [lean, place, size] = POSES[i].map((v, k) => v + (POSES[i + 1][k] - v) * e);
+  const width = 2 * camera.position.distanceTo(controls.target) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(innerWidth > 700 ? place * width : 0);
+  bottle.rotation.set(0, 0, lean);
+  bottle.scale.setScalar(size);
+  bottle.position.set(6 * size * Math.sin(lean), 6 - 6 * size * Math.cos(lean), 0).add(right);
+  window.__shift = right; shadow.scale.setScalar(size);
+  requestAnimationFrame(move);
+})();
+
+window.__aura = { camera, controls, bottle, paint: (list, a) => { items = list; if (a) art = a; paintBg(); } };
+renderer.setAnimationLoop(() => {
+  controls.update();
+  // keep the key light top-left of the *screen*: spin the studio with the camera
+  const az = Math.atan2(camera.position.x, camera.position.z);
+  scene.environmentRotation.y = az;
+  // soft shadow falls away from the light (to the lower right of the screen)
+  const sx = -lightU.uLight.value.x * 2.3, sz = -lightU.uLight.value.z * 0.5;
+  shadow.position.x = sx * Math.cos(az) + sz * Math.sin(az) + (window.__shift?.x || 0);
+  shadow.position.z = -sx * Math.sin(az) + sz * Math.cos(az) + (window.__shift?.z || 0);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA — أو دو بارفان</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500&family=Alexandria:wght@300;400&family=Marcellus&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f1ede2; --ruby:#9b0d33; --ink:#1a1211; --rail:56px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--paper); color:var(--ink); font:400 14px/1.6 "Libre Franklin",sans-serif; overflow-x:clip; padding-left:var(--rail); }
+  h1, h2, h3, .big { font-family:Anton,Impact,sans-serif; font-weight:400; text-transform:uppercase; line-height:.98; }
+  .hand { font:500 22px/1.2 Caveat,cursive; }
+  .rail { position:fixed; inset:0 auto 0 0; width:var(--rail); border-right:2px solid var(--ink); display:flex; flex-direction:column; align-items:center; gap:22px; padding-top:26px; z-index:5; }
+  .rail i { width:18px; height:8px; border-block:2px solid var(--ink); }
+  header { position:fixed; top:0; left:var(--rail); right:0; display:flex; justify-content:space-between; align-items:center; padding:18px 28px; z-index:5; }
+  .logo { font:400 24px Anton,sans-serif; letter-spacing:.2em; color:var(--ruby); text-align:center; }
+  .logo small { display:block; font:600 8px "Libre Franklin",sans-serif; letter-spacing:.4em; }
+  .buy { background:var(--ruby); color:var(--paper); text-decoration:none; font:400 15px Anton,sans-serif; letter-spacing:.08em; padding:9px 22px; }
+  a:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+  /* printed-ink grain on the big red type */
+  .grain { color:var(--ruby); -webkit-mask-image:var(--noise); mask-image:var(--noise);
+    --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* the bottle stays in the middle while the first three screens pass behind it */
+  .stage { position:relative; }
+  .slot { position:sticky; top:0; height:100svh; display:grid; place-items:center; pointer-events:none; }
+  .track { position:absolute; inset:0; z-index:2; pointer-events:none; }
+  /* 3D element goes here: replace the svg inside #model */
+  #model { width:100%; height:100%; }
+  #model iframe { width:100%; height:100%; border:0; pointer-events:auto; color-scheme:light; }
+
+  section { position:relative; min-height:100svh; padding:90px 4vw 50px; }
+  .hero { display:grid; grid-template-rows:1fr auto; }
+  .hero h1 { align-self:center; text-align:center; font-size:min(15vw,27svh); }
+  .row { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; position:relative; z-index:3; }
+  h2 { font-size:clamp(34px,5vw,72px); }
+  .spec { border:2px solid var(--ink); padding:18px 22px; width:min(300px,100%); display:flex; gap:16px; align-items:center; }
+  .spec .big { font-size:52px; }
+  .spec p { font-size:12px; line-height:1.5; }
+
+  .story { display:flex; flex-direction:column; justify-content:center; gap:5svh; }
+  .story .big { font-size:min(18vw,34svh); text-align:center; white-space:nowrap; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:min(34vw,460px); align-items:start; }
+  .cols > div { max-width:330px; }
+  .cols > div:last-child { justify-self:end; }
+  .cols h3 { font-size:22px; margin-bottom:6px; }
+  .cols p + p { margin-top:10px; }
+  .photo { aspect-ratio:16/10; background:linear-gradient(135deg,#6b1128,#c98a6a); display:grid; place-items:center; color:var(--paper); margin-bottom:8px; }
+
+  .notes { display:grid; grid-template-columns:1fr 1fr 1fr; grid-template-rows:1fr 1fr; align-items:center; justify-items:center; }
+  .splat { width:min(300px,28vw); aspect-ratio:1; display:grid; place-content:center; text-align:center; color:var(--paper); padding:14%; position:relative; isolation:isolate; }
+  .splat svg { position:absolute; inset:0; width:100%; height:100%; fill:var(--ruby); z-index:-1; }
+  .splat h3 { font-size:clamp(16px,2vw,26px); }
+  .splat p { font-size:clamp(10px,1vw,13px); }
+  .splat.dark svg { fill:var(--ink); }
+  .a { grid-area:1/1; } .b { grid-area:2/1; justify-self:end; } .c { grid-area:1/3/3/4; }
+
+  .sizes { text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:40px; }
+  .shelf { display:flex; align-items:flex-end; justify-content:center; gap:clamp(24px,7vw,110px); }
+  .shelf figure svg { display:block; margin:0 auto 12px; }
+
+  .ritual { display:grid; grid-template-columns:1.3fr 1fr; gap:5vw; align-items:center; min-height:70svh; }
+  .ritual .photo { aspect-ratio:16/11; margin:0; }
+  footer { background:var(--ruby); color:var(--paper); text-align:center; padding:60px 20px; }
+  footer .big { font-size:min(22vw,200px); }
+
+  @media (max-width:700px) {
+    #model { height:100%; }
+    :root { --rail:0px; }
+    .rail { display:none; }
+    .cols, .ritual { grid-template-columns:1fr; gap:24px; }
+    .cols > div:last-child { justify-self:start; }
+    .story { justify-content:space-between; }
+    .row { flex-direction:column; align-items:flex-start; }
+    .notes { display:flex; flex-direction:column; justify-content:center; }
+    .splat { width:240px; }
+    .b { align-self:center; }
+  }
+
+  /* look of the original AURA site: ruby frame, cut corners, ivory, serif, gold */
+  :root { --paper:#f4ece3; --ruby:#6e0a24; --ink:#2a1318; --gold:#b08a45; --cream:#f1e6d2; --rail:0px; --f:clamp(8px,1.8vw,26px); --c:clamp(18px,3.4vw,48px); }
+  body { padding:var(--f); font:300 14px/1.7 Jost,sans-serif;
+    background:radial-gradient(60vmax at 50% 50%,#fffdfa,transparent 70%), radial-gradient(40vmax at 12% 82%,rgb(233 196 190/.7),transparent 70%), radial-gradient(40vmax at 88% 16%,rgb(236 214 176/.7),transparent 70%), var(--paper);
+    background-attachment:fixed; }
+  .frame { position:fixed; inset:0; background:var(--ruby); pointer-events:none; z-index:4;
+    clip-path:polygon(evenodd, 0 0,100% 0,100% 100%,0 100%,0 0,
+      calc(var(--f) + var(--c)) var(--f), var(--f) calc(var(--f) + var(--c)), var(--f) calc(100% - var(--f) - var(--c)), calc(var(--f) + var(--c)) calc(100% - var(--f)),
+      calc(100% - var(--f) - var(--c)) calc(100% - var(--f)), calc(100% - var(--f)) calc(100% - var(--f) - var(--c)), calc(100% - var(--f)) calc(var(--f) + var(--c)), calc(100% - var(--f) - var(--c)) var(--f),
+      calc(var(--f) + var(--c)) var(--f)); }
+  header { left:var(--f); right:var(--f); top:var(--f); padding:26px clamp(20px,4vw,56px); }
+  h1, h2, h3, .big { font-family:Marcellus,Georgia,serif; text-transform:none; line-height:1.1; color:var(--ruby); }
+  .logo { font:400 18px Marcellus,serif; letter-spacing:.34em; background:var(--cream); padding:6px 12px 6px 18px; }
+  .buy, .eyebrow { font:400 11px Jost,sans-serif; letter-spacing:.22em; text-transform:uppercase; }
+  .buy { padding:12px 28px; color:var(--cream); }
+  .eyebrow { color:var(--gold); }
+  .eyebrow::before { content:"◆"; margin-right:10px; }
+  .hero h1 { font-size:min(17vw,30svh); letter-spacing:.08em; margin-right:-.08em; align-self:start; padding-top:4svh; }
+  h2 { font-size:clamp(28px,3.4vw,48px); }
+  .spec { border:1px solid var(--gold); }
+  .spec .big { font-size:44px; }
+  .story .big { font-size:min(14vw,26svh); }
+  .cols h3 { font-size:21px; }
+  .photo { background:linear-gradient(135deg,#6e0a24,#c99b86); font:400 11px Jost; letter-spacing:.22em; text-transform:uppercase; }
+  .note { width:min(280px,27vw); padding:30px 24px; text-align:center; background:rgb(255 253 250/.7); --k:26px;
+    clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k)); }
+  .note h3 { font-size:28px; margin:4px 0; }
+  .note.dark { background:var(--ruby); color:var(--cream); }
+  .note.dark h3 { color:var(--cream); }
+  footer { margin:0 calc(-1 * var(--f)) calc(-1 * var(--f)); }
+  footer .big { color:var(--cream); letter-spacing:.2em; font-size:min(18vw,160px); }
+  @media (max-width:700px) { .note { width:260px; } }
+
+  /* the 3D scene sits behind the text and draws the big headlines itself */
+  .track { z-index:0; }
+  .slot { pointer-events:auto; }
+  .stage section { pointer-events:none; z-index:1; }
+  .headline { color:transparent !important; }
+
+  /* keep a clear lane in the middle so no box or text ever crosses the bottle */
+  @media (min-width:701px) {
+    .stage { --lane:40svh; --side:calc((100% - var(--lane)) / 2); }
+    .stage section { padding-inline:28px; }
+    .hero .row { flex-direction:row; align-items:flex-end; }
+    .hero .row > * { max-width:var(--side); }
+    .spec { width:min(300px, var(--side)); flex-wrap:wrap; }
+    .cols { grid-template-columns:var(--side) var(--side); gap:0; justify-content:space-between; }
+    .cols > div { max-width:min(330px,100%); }
+    .notes { grid-template-columns:1fr var(--lane) 1fr; }
+    .note { width:min(280px,100%); }
+    .c { grid-area:1/3/3/4; }
+  }
+  /* phones have no room beside the bottle: it stays on the first screen only */
+  @media (max-width:700px) {
+    .track { bottom:auto; height:100svh; }
+    .story .headline { color:var(--ruby) !important; }
+    .story, .notes { min-height:0; padding-block:60px; gap:24px; }
+    .hero .row { flex-direction:row; align-items:flex-end; gap:12px; }
+    .hero h2 { font-size:26px; }
+    .spec { width:46%; padding:10px; flex-direction:column; gap:2px; align-items:flex-start; }
+    .spec .big { font-size:28px; }
+  }
+
+  /* quieter, more editorial: hairlines instead of boxes, more air (inspired by a wine-house site) */
+  .crest { position:absolute; left:50%; translate:-50% 0; width:34px; height:34px; border:1px solid var(--gold); rotate:45deg; display:grid; place-items:center; }
+  .crest span { rotate:-45deg; font:400 17px Marcellus,serif; color:var(--ruby); }
+  .spec { border:0; border-left:1px solid var(--gold); padding:4px 0 4px 22px; }
+  .spec .big { font-size:clamp(54px,9vw,128px); line-height:.9; }
+  .note, .note.dark { background:none; color:var(--ink); clip-path:none; text-align:left; border-top:1px solid var(--gold); padding:18px 0 0; }
+  .note.dark h3 { color:var(--ruby); }
+  .note h3 { font-size:clamp(28px,3vw,42px); }
+  .statement { min-height:90svh; display:grid; place-content:center; justify-items:center; gap:28px; text-align:center; }
+  .statement p.big { max-width:15em; font-size:clamp(30px,5.2vw,72px); line-height:1.2; }
+  .sizes { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:4vw; }
+  .sizes .side { writing-mode:vertical-rl; rotate:180deg; font-size:min(7vw,12svh); color:rgb(176 138 69/.45); letter-spacing:.1em; }
+  .shelf { align-items:flex-start; margin-top:48px; }
+  .shelf figure:nth-child(2) { translate:0 70px; }
+  figcaption { font:400 20px Marcellus,serif; color:var(--ruby); text-align:center; }
+  figcaption small { display:block; font:400 11px Jost,sans-serif; letter-spacing:.22em; color:var(--gold); }
+  .reveal { opacity:0; translate:0 28px; transition:opacity 1s, translate 1s; }
+  .reveal.on { opacity:1; translate:0 0; }
+  @media (max-width:700px) { .crest { display:none; } .sizes { grid-template-columns:1fr; } .sizes .side { display:none; } .spec .big { font-size:44px; } .shelf { gap:22px; } }
+  @media (prefers-reduced-motion:reduce) { .reveal { opacity:1; translate:0 0; transition:none; } }
+
+
+  /* two scenes after the wine reference */
+  .story { display:flex; flex-direction:column; justify-content:center; align-items:flex-end; padding-block:110px 60px; }
+  .copy { width:44%; padding-right:2%; }
+  .copy h2 { margin-bottom:22px; font-size:clamp(34px,5vw,72px); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:34px; margin-top:34px; }
+  .two h3 { font-size:21px; margin-bottom:8px; }
+  .notes { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:none; align-items:center; justify-items:start; padding-inline:4%; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:26px; width:min(390px,66%); align-self:center; translate:0 -9svh; }
+  .pair.low { justify-self:end; translate:0 11svh; }
+  .pair h3 { font-size:clamp(22px,2.4vw,34px); margin-bottom:14px; color:var(--ink); }
+  @media (max-width:700px) {
+    .copy { width:100%; padding:0; }
+    .two { grid-template-columns:1fr; gap:20px; }
+    .notes { display:flex; flex-direction:column; gap:30px; }
+    .pair, .pair.low { width:100%; translate:none; align-self:stretch; }
+  }
+
+  /* AURA's own take: text left of a ruby facet; notes at four corners joined to the centre by gold lines */
+  .story { align-items:flex-start; }
+  .copy { padding:0 0 0 3%; }
+  .notes { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; align-items:center; padding:100px 5% 60px; }
+  .point { width:min(250px,52%); position:relative; }
+  .point h3 { font-size:clamp(24px,2.8vw,40px); margin:2px 0 4px; }
+  .point::after { content:""; position:absolute; top:10px; width:min(9vw,130px); height:1px; background:var(--gold); }
+  .tl, .bl { justify-self:start; text-align:right; }
+  .tr, .br { justify-self:end; text-align:left; }
+  .tl::after, .bl::after { left:calc(100% + 18px); }
+  .tr::after, .br::after { right:calc(100% + 18px); }
+  @media (max-width:700px) {
+    .copy { padding:0; }
+    .notes { display:flex; flex-direction:column; gap:30px; }
+    .point { width:100%; text-align:center; }
+    .point::after { display:none; }
+  }
+
+  /* product photo: multiply drops its white backdrop into the page */
+  .shelf img { display:block; margin:0 auto 12px; height:auto; mix-blend-mode:multiply; filter:brightness(1.035); }
+  .shelf figure:nth-child(2) { translate:none; margin-top:40px; }  /* translate would block the photo blend */
+  @media (max-width:700px) { .shelf figure:nth-child(1) img { max-width:17vw; } .shelf figure:nth-child(2) img { max-width:23vw; } .shelf figure:nth-child(3) img { max-width:31vw; } }
+
+  .details { text-align:center; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:14px; }
+  .trio { display:grid; grid-template-columns:repeat(3,minmax(0,300px)); gap:4vw; margin-top:34px; }
+  .trio img { width:100%; display:block; --k:34px; clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k)); }
+  .trio figcaption { margin-top:16px; }
+  .trio span { display:block; font:300 14px Jost,sans-serif; color:var(--ink); }
+  .band { min-height:80svh; background:var(--ruby); margin-inline:calc(-1 * var(--f)); display:grid; place-content:center; justify-items:center; text-align:center; gap:26px; }
+  .band .big { color:var(--cream); max-width:14em; font-size:clamp(30px,5vw,68px); line-height:1.2; }
+  .ritual .side-shot { height:min(70svh,620px); justify-self:center; mix-blend-mode:multiply; filter:brightness(1.05); max-width:100%; object-fit:contain; clip-path:inset(0 0 6.5% 0); }
+  .closing { display:flex; align-items:center; justify-content:center; gap:7vw; }
+  .closing img { height:min(70svh,600px); max-width:44vw; object-fit:contain; mix-blend-mode:multiply; filter:brightness(1.035); }
+  .closing .buy { display:inline-block; margin-top:24px; background:var(--ruby); }
+  @media (max-width:700px) { .trio { grid-template-columns:minmax(0,300px); gap:30px; } .closing { flex-direction:column; text-align:center; } .closing img { max-width:80vw; height:auto; } .ritual .side-shot { height:420px; } }
+
+  /* Arabic: El Messiri headings, Alexandria text. Brand name AURA stays Latin. */
+  body, .trio span { font-family:Alexandria,sans-serif; font-weight:300; }
+  body { font-size:15px; line-height:1.9; }
+  h2, h3, .big, figcaption, .copy h2 { font-family:'El Messiri',serif; line-height:1.4; }
+  .hero h1, .logo, footer .big, .crest span { font-family:Marcellus,serif; direction:ltr; }
+  .buy, .eyebrow, figcaption small, .photo { font-family:Alexandria,sans-serif; letter-spacing:0; text-transform:none; font-size:13px; }
+  .eyebrow::before { margin:0 0 0 10px; }
+  .spec { border-left:0; border-right:1px solid var(--gold); padding:4px 22px 4px 0; }
+  .sizes .side { writing-mode:horizontal-tb; rotate:none; font-size:min(5vw,9svh); letter-spacing:0; }
+  /* the bottle and ruby panel stay where they are, so these two screens keep their sides */
+  .story, .notes { direction:ltr; }
+  .copy, .point { direction:rtl; }
+  .copy { text-align:right; }
+  /* the three bottles stand on one line */
+  .shelf { align-items:flex-end; }
+  .shelf figure:nth-child(2) { translate:none; margin-top:0; }
+  /* room between the small label, the heading and the text */
+  .eyebrow { margin-bottom:14px; line-height:1.8; }
+  .ritual h2 { margin-bottom:12px; }
+  /* title and bottles centred on the page, close together */
+  .sizes { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:0; }
+  .sizes .side { position:absolute; left:4vw; top:50%; translate:0 -50%; }
+  .sizes h2 { margin:0; }
+  .sizes .shelf { margin-top:36px; }
+  .sizes .shelf { display:grid; grid-template-columns:repeat(3,minmax(0,240px)); justify-content:center; justify-items:center; align-items:end; width:100%; gap:2vw; }
+  @media (max-width:1000px) { .sizes .side { display:none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- flat stand-in for the bottle -->
+  <symbol id="bottle" viewBox="0 0 100 170">
+    <path d="M30 2h40l6 7v22l-6 7H30l-6-7V9z" fill="#e9e2dc" stroke="#b9aca4"/>
+    <rect x="40" y="38" width="20" height="18" fill="#c29a4b"/>
+    <path d="M22 56h56l16 16v82l-14 14H20L6 154V72z" fill="#d9cdc6"/>
+    <path d="M25 63h50l12 13v68l-10 8H23l-10-8V76z" fill="#8c0b2e"/>
+    <path d="M25 63h12l-6 13v68l-8 8-10-8V76z" fill="#fff" opacity=".18"/>
+    <rect x="30" y="92" width="40" height="24" fill="#f6f1e7"/>
+    <text x="50" y="108" text-anchor="middle" font-family="Marcellus,serif" font-size="11" letter-spacing="2" fill="#1a1211">AURA</text>
+  </symbol>
+  <symbol id="splash" viewBox="0 0 200 200">
+    <path d="M96 12c22-3 30 14 46 20s34 4 36 24-6 24-2 42 18 30 4 42-22 0-34 8-6 30-14 34-8-18-18-20-12 26-20 28-4-24-14-28-14 10-24 6 2-22-8-30-30-2-32-18 14-20 12-36-18-30-4-42 24-2 34-12 16-35 38-38z"/>
+    <circle cx="180" cy="36" r="5"/><circle cx="20" cy="160" r="7"/><circle cx="166" cy="178" r="4"/>
+  </symbol>
+</svg>
+
+<div class="frame" aria-hidden="true"></div>
+<header>
+  <p class="logo">AURA</p>
+  <span class="crest" aria-hidden="true"><span>A</span></span>
+  <a class="buy" href="#sizes">اشترِ الآن</a>
+</header>
+
+<div class="stage">
+  <div class="track"><div class="slot"><div id="model"><iframe src="bottle.html" title="زجاجة AURA بشكل ثلاثي الأبعاد. اسحب لتدويرها."></iframe></div></div></div>
+
+  <section class="hero">
+    <h1 class="headline">AURA</h1>
+    <div class="row">
+      <div><p class="eyebrow">العطر المميز</p><h2>أو دو<br>بارفان</h2></div>
+      <div class="spec"><p class="big">50<small style="font-size:22px">مل</small></p><p><b>التركيز: بارفان</b><br>عطر دافئ يدوم، في زجاجة من الكريستال المقطوع.</p></div>
+    </div>
+  </section>
+
+  <section class="story">
+    <div class="copy">
+      <h2>في قلب الأحمر</h2>
+      <p>يبدأ AURA مشرقًا، ثم يهدأ ببطء إلى دفء قريب من البشرة. عطر يُلاحَظ متأخرًا، ممن يقترب منك.</p>
+      <div class="two">
+        <div><h3>طابعه</h3><p>عميق وناعم بلمسة دخانية. يليق بالمساء، وخفيف على نهار بارد.</p></div>
+        <div><h3>طقسه</h3><p>رشة على العنق، ورشة على المعصم. دعه يجف دون فرك.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="point tl"><p class="eyebrow">المقدمة</p><h3>الفلفل الوردي</h3><p>شرارة أولى مشرقة.</p></div>
+    <div class="point tr"><p class="eyebrow">القلب</p><h3>الورد</h3><p>ورد أحمر ممتلئ، غني أكثر منه حلو.</p></div>
+    <div class="point bl"><p class="eyebrow">القاعدة</p><h3>العنبر</h3><p>أخشاب ناعمة تبقى لساعات.</p></div>
+    <div class="point br"><p class="eyebrow">اللون</p><h3>ياقوتي عميق</h3><p>صافٍ أمام الضوء.</p></div>
+  </section>
+</div>
+
+<section class="statement">
+  <p class="eyebrow">الدار</p>
+  <p class="big reveal">من أول رذاذ إلى آخر أثر، رحلة هادئة في الأحمر العميق.</p>
+</section>
+
+<section class="sizes" id="sizes">
+  <p class="big side" aria-hidden="true">المجموعة</p>
+  <div>
+  <div><p class="eyebrow">اختر ما يناسبك</p><h2>ثلاثة أحجام</h2></div>
+  <div class="shelf">
+    <figure><img src="images/aura-bottle.jpg" alt="زجاجة عطر AURA" style="width:96px"><figcaption>الصغيرة<small>30 مل</small></figcaption></figure>
+    <figure><img src="images/aura-bottle.jpg" alt="زجاجة عطر AURA" style="width:144px"><figcaption>المميزة<small>50 مل</small></figcaption></figure>
+    <figure><img src="images/aura-bottle.jpg" alt="زجاجة عطر AURA" style="width:198px"><figcaption>الكبيرة<small>100 مل</small></figcaption></figure>
+  </div>
+</div>
+</section>
+
+<section class="details">
+  <p class="eyebrow">عن قرب</p>
+  <h2>تصنعه التفاصيل</h2>
+  <div class="trio">
+    <figure><img src="images/cap.jpg" alt="غطاء شفاف مقطوع فوق البخاخ الذهبي" loading="lazy"><figcaption>الغطاء<span>كتلة شفافة بزوايا مقطوعة.</span></figcaption></figure>
+    <figure><img src="images/label.jpg" alt="ملصق AURA العاجي على الزجاج الياقوتي" loading="lazy"><figcaption>الملصق<span>عاجي هادئ، بكلمة واحدة.</span></figcaption></figure>
+    <figure><img src="images/base.jpg" alt="قاعدة زجاجية سميكة" loading="lazy"><figcaption>القاعدة<span>زجاج سميك يحتضن الضوء.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="band">
+  <p class="eyebrow">AURA</p>
+  <p class="big reveal">ضعه للمساء. ودعه يُكتشَف دون أن يُعلِن عن نفسه.</p>
+</section>
+
+<section class="ritual">
+  <img class="side-shot" src="images/aura-side.jpg" alt="زجاجة AURA من الجانب" loading="lazy">
+  <div><p class="eyebrow">الطقس</p><h2>رشتان.<br>لا أكثر.</h2><p>رشة على العنق، ورشة على المعصم. دعه يجف دون فرك.</p></div>
+</section>
+
+<section class="closing">
+  <img src="images/aura-bottle.jpg" alt="زجاجة عطر AURA" loading="lazy">
+  <div><p class="eyebrow">أو دو بارفان</p><h2>في قلب الأحمر</h2><p>50 مل، في كريستال مقطوع.</p><a class="buy" href="#sizes">اختر حجمك</a></div>
+</section>
+
+<footer><p class="big">AURA</p><p class="eyebrow">في قلب الأحمر</p></footer>
+
+<script>
+// scrolling turns the bottle
+const frame = document.querySelector('#model iframe');
+function sync() {
+  const aura = frame.contentWindow.__aura;
+  if (!aura?.paint) return;
+  const box = frame.getBoundingClientRect();
+  aura.paint([...document.querySelectorAll('.headline')].map(el => {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const r = range.getBoundingClientRect(), css = getComputedStyle(el);
+    return { text: el.textContent.trim(), x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top, size: parseFloat(css.fontSize), spacing: css.letterSpacing === 'normal' ? '0px' : css.letterSpacing };
+  }), { p: scrollY / innerHeight });
+  frame.contentWindow.__pose?.(scrollY / innerHeight);
+}
+addEventListener('scroll', sync, { passive:true });
+addEventListener('resize', () => requestAnimationFrame(sync));
+const ready = setInterval(() => {
+  if (!frame.contentWindow.__aura?.paint) return;
+  clearInterval(ready);
+  sync(); document.fonts.ready.then(sync); setTimeout(sync, 800);
+}, 100);
+
+const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')), { threshold:.4 });
+document.querySelectorAll('.reveal').forEach(el => seen.observe(el));
+</script>
+</body>
+</html>
