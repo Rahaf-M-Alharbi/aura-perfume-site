@@ -227,6 +227,16 @@
   .sizes .shelf { margin-top:36px; }
   .sizes .shelf { display:grid; grid-template-columns:repeat(3,minmax(0,240px)); justify-content:center; justify-items:center; align-items:end; width:100%; gap:2vw; }
   @media (max-width:1200px) { .sizes .side { display:none; } }
+  /* touch screens: swipes over the bottle must scroll the page */
+  @media (pointer:coarse), (max-width:700px) { #model iframe { pointer-events:none; } }
+  /* phones: bottle lives in its own panel at the top, text scrolls below it, never over it */
+  @media (max-width:700px) {
+    .track { bottom:0; height:auto; z-index:3; }
+    .stage .slot { height:58svh; }
+    .stage .hero { min-height:100svh; padding-top:60svh; }
+    .stage .hero .headline { position:absolute; top:76px; left:0; right:0; text-align:center; }
+    .stage .story, .stage .notes { padding:40px 22px; background:none; }
+  }
 </style>
 </head>
 <body>

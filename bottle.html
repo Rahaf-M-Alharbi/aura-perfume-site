@@ -995,13 +995,29 @@ window.__pose = v => { want = Math.min(POSES.length - 1, Math.max(0, v)); };
   const width = 2 * camera.position.distanceTo(controls.target) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(innerWidth > 700 ? place * width : 0);
   bottle.rotation.set(0, 0, lean);
-  bottle.scale.setScalar(size);
+  if (innerWidth <= 700) bottle.scale.setScalar(1 + (size - 1) * .15); else bottle.scale.setScalar(size);
   bottle.position.set(6 * size * Math.sin(lean), 6 - 6 * size * Math.cos(lean), 0).add(right);
   window.__shift = right; shadow.scale.setScalar(size);
   requestAnimationFrame(move);
 })();
 
 window.__aura = { camera, controls, bottle, paint: (list, a) => { items = list; if (a) art = a; paintBg(); } };
+// Hero only: soft mirror reflection under the base (instead of a shadow)
+const mirror = document.createElement('canvas');
+mirror.style.cssText = 'position:fixed;pointer-events:none;transform:scaleY(-1);-webkit-mask-image:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent);mask-image:radial-gradient(50% 100% at 50% 100%,#000 30%,transparent)';
+document.body.appendChild(mirror);
+function reflect() {
+  const hero = Math.max(0, 1 - art.p * 2.5);
+  mirror.style.opacity = hero * .5;
+  if (!hero) return;
+  camera.updateMatrixWorld();
+  const at = y => { const v = camera.position.clone().set(0, y, 0).project(camera); return [(v.x + 1) * innerWidth / 2, (1 - v.y) * innerHeight / 2]; };
+  const [x, by] = at(0), u = Math.abs(at(1)[1] - by), w = Math.round(u * 9), h = Math.round(u * 3.4), k = renderer.domElement.width / innerWidth;
+  if (!w || !h) return;
+  if (mirror.width !== w || mirror.height !== h) { mirror.width = w; mirror.height = h; }
+  Object.assign(mirror.style, { left: (x - w / 2) + 'px', top: by + 'px', width: w + 'px', height: h + 'px' });
+  mirror.getContext('2d').drawImage(renderer.domElement, (x - w / 2) * k, (by - h) * k, w * k, h * k, 0, 0, w, h);
+}
 renderer.setAnimationLoop(() => {
   controls.update();
   // keep the key light top-left of the *screen*: spin the studio with the camera
@@ -1012,6 +1028,7 @@ renderer.setAnimationLoop(() => {
   shadow.position.x = sx * Math.cos(az) + sz * Math.sin(az) + (window.__shift?.x || 0);
   shadow.position.z = -sx * Math.sin(az) + sz * Math.cos(az) + (window.__shift?.z || 0);
   renderer.render(scene, camera);
+  reflect();
 });
 </script>
 </body>
