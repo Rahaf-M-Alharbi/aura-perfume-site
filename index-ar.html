@@ -239,11 +239,11 @@
   .ritual h2 { margin-bottom:12px; }
   /* title and bottles centred on the page, close together */
   .sizes { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:0; }
-  .sizes .side { position:absolute; left:4vw; top:50%; translate:0 -50%; }
+  .sizes .side { position:absolute; inset-inline-start:4vw; top:50%; translate:0 -50%; }
   .sizes h2 { margin:0; }
   .sizes .shelf { margin-top:36px; }
   .sizes .shelf { display:grid; grid-template-columns:repeat(3,minmax(0,240px)); justify-content:center; justify-items:center; align-items:end; width:100%; gap:2vw; }
-  @media (max-width:1000px) { .sizes .side { display:none; } }
+  @media (max-width:1200px) { .sizes .side { display:none; } }
 </style>
 </head>
 <body>
