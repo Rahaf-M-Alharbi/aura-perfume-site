@@ -2143,7 +2143,7 @@ else renderer.setAnimationLoop(()=>{
 // slow zones: near pouring, assembling and boxing the same scroll moves the page less. Nothing moves by itself.
 // Delete this block to get normal speed everywhere. Touch, keys, scrollbar and reduced motion are untouched.
 (() => {
-  const SPEED = .083;   // share of normal scroll speed inside a slow zone (1 = normal)
+  const SPEED = .25;   // share of normal scroll speed inside a slow zone (1 = normal)
   const el = id => document.getElementById(id);
   history.scrollRestoration = 'manual';   // refresh starts at the top, not mid-story
   // wheel input only nudges a target; a frame loop eases the page toward it, so the slow zones feel smooth and weighty
@@ -2174,7 +2174,8 @@ else renderer.setAnimationLoop(()=>{
     e.preventDefault();
     const max = .06 * vh;   // ceiling per wheel event, so a hard flick cannot fly past the scene
     const end = document.documentElement.scrollHeight - vh;
-    target = Math.max(0, Math.min(end, from + Math.max(-max, Math.min(max, d * SPEED))));
+    const ing = el('ingredients'), heavy = from > pour && from < ing.offsetTop + ing.offsetHeight ? .7 : 1;   // the ingredients scene is a little heavier still
+    target = Math.max(0, Math.min(end, from + Math.max(-max, Math.min(max, d * SPEED * heavy))));
     if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: false });
 })();
