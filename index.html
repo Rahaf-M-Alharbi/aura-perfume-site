@@ -2029,6 +2029,7 @@ function updatePetals(k){
     place(p);
   }
 }
+await renderer.compileAsync(scene, camera);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
 const seek=new URLSearchParams(location.search).get('t');
 if(seek!==null){frame(Number(seek));window.__ready=true;}
 else renderer.setAnimationLoop(()=>{

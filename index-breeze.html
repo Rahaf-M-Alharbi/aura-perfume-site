@@ -1492,6 +1492,7 @@ document.getElementById('autoRotate').addEventListener('change', e => { controls
 }
 window.__aura = { camera, controls, bottle };   // for testing
 let previousTurnTime=0;
+await renderer.compileAsync(scene, camera);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
 renderer.setAnimationLoop(time => {
   const target=bottle.userData.turnTarget;
   if(target!==undefined){
@@ -1637,6 +1638,22 @@ renderer.setAnimationLoop(time => {
     const w = 250, h = w * photo.height / photo.width; g.drawImage(photo, -w / 2, -h / 2, w, h);
     return sprites[i] = o;
   };
+  // Each petal's blur never changes, so it is baked into a padded copy of the sprite once, instead of running a canvas blur filter per petal on every frame.
+  // The live filter blurs in screen pixels, so the baked blur is the screen blur divided by the draw scale. Strengths are bucketed so the copies are reused.
+  const blurCache = new Map();
+  const blurred = (i, screenBlur, scale) => {
+    const base = sprite(i); if (base !== sprites[i]) return null;   // photo not loaded yet: keep the live filter for now
+    const sb = screenBlur / scale; if (sb < .4) return { o: base, pad: 0 };
+    const q = Math.round(Math.log(sb / .4) / Math.log(1.25)), key = i + '|' + q;
+    let e = blurCache.get(key);
+    if (!e) {
+      const b = .4 * Math.pow(1.25, q), pad = Math.ceil(b * 3) + 2, o = document.createElement('canvas'); o.width = o.height = 260 + 2 * pad;
+      const g = o.getContext('2d'); g.filter = `blur(${b}px)`; g.drawImage(base, pad, pad);
+      e = { o, pad }; blurCache.set(key, e);
+      if (blurCache.size > 48) blurCache.delete(blurCache.keys().next().value);   // keep memory bounded
+    }
+    return e;
+  };
   const build = () => {   // random scatter: jittered grid (so nothing is left bare), random sizes, turns and stacking order
     const cs = Math.max(SW, SH) / 14, g = [];
     // see-through spots on purpose: a few in the middle, a few along the bottom edge, a few anywhere
@@ -1688,8 +1705,11 @@ renderer.setAnimationLoop(time => {
       if (!clearance) continue;
       const flip = Math.cos(p.rx);   // tumbling: the petal turns edge-on and back
       c.save(); c.translate(p.x, p.y); c.rotate(p.rz); c.scale(.35 + .65 * Math.abs(flip), 1);
-      c.globalAlpha = clearance * a; c.filter = `blur(${Math.abs(p.z - .45) * 7}px)`;
-      if (document.documentElement.classList.contains('embed')) { c.scale(p.s / 110, p.s / 110); c.drawImage(sprite(Math.floor(p.k * 8)), -130, -130); }   // the photo petal
+      c.globalAlpha = clearance * a; const screenBlur = Math.abs(p.z - .45) * 7, embedded = document.documentElement.classList.contains('embed');
+      const baked = embedded ? blurred(Math.floor(p.k * 8), screenBlur, p.s / 110) : null;
+      c.filter = baked ? 'none' : `blur(${screenBlur}px)`;
+      if (baked) { c.scale(p.s / 110, p.s / 110); c.drawImage(baked.o, -130 - baked.pad, -130 - baked.pad); }   // the photo petal, blur already baked in
+      else if (embedded) { c.scale(p.s / 110, p.s / 110); c.drawImage(sprite(Math.floor(p.k * 8)), -130, -130); }
       else petal(p.s, flip > 0 ? 1 : 0, p.k);
       c.restore();
     }
