@@ -1981,7 +1981,8 @@ function spawn(){
     const depth=Math.random(), roll=Math.random();
   const p={sprite:Math.floor(Math.random()*8), blur:0, rot:0, fx:1, fy:1, u:0, depth, ox:0, oy:0, ov:0, ow:0,
     where: roll<.42||petals.filter(q=>q.where!=='away').length>=PILE?'away':roll<.47?'front':roll<.74?'bag':'floor',
-    size: (10+depth*depth*Math.min(36,innerWidth*.06))*2.27,   // px, same range as the hero petals (index-breeze.html)
+    size: (10+depth*depth*Math.min(36,innerWidth*.06))*2.27*(innerWidth<700?1.5:1),   // phones: the 6%-of-width rule left them tiny, so lift them toward desktop size
+      // px, same range as the hero petals (index-breeze.html)
     sx:rand(-.14,.06), sy:rand(-.14,.10),        // start, in screens: the top-left corner
     tx:Math.random(), ty:Math.random(), side:Math.random()<.5?-1:1,
     time:rand(6.2,8.4)-depth*1.6,                // near petals cross faster
