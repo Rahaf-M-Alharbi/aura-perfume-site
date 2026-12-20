@@ -1119,7 +1119,7 @@ capEdges.position.y = capY; capEdges.renderOrder = 6;
     const last0 = last;
     if (!grouped) { grouped = true; bottle.children.filter(c => ![glass, blob, bodyG].includes(c)).forEach(c => bodyG.add(c)); }
     const ex = window.__explode;   // scroll section drives the parts directly
-    t = THREE.MathUtils.clamp(t + (off ? 1 : -1) * Math.min(now - last, 50) / 1300, 0, 1);
+    t = THREE.MathUtils.clamp(t + (off ? 1 : -1) * Math.max(0, Math.min(now - last, 50)) / 1300, 0, 1);   // max(0): the first frame's timestamp can precede `last` on a slow phone, which pushed the cap and head out to the side at load
 
     last = now;
     if (ex != null) {   // scroll: parts stack straight up, one above the other, the cap leading
@@ -1180,7 +1180,7 @@ capEdges.position.y = capY; capEdges.renderOrder = 6;
       bottle.position.y = 0; shadow.position.y = -0.01;
       if (window.__lq) { liquid.position.y = window.__lq.l; surf.position.y = window.__lq.s; window.__lq = null; liquid.visible = surf.visible = true; blob.visible = false; }
     }
-    ht = THREE.MathUtils.clamp(ht + (hOff ? 1 : -1) * Math.min(now - last0, 50) / 1300, 0, 1);
+    ht = THREE.MathUtils.clamp(ht + (hOff ? 1 : -1) * Math.max(0, Math.min(now - last0, 50)) / 1300, 0, 1);
 
     if (ex == null) hPath.getPoint(ht * ht * (3 - 2 * ht), head.position);
     tube.visible = ht < 0.02;   // the dip tube only shows while the head is on the bottle
@@ -1378,7 +1378,7 @@ bottle.add(label);
   });
 
   const step = (now) => {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     press = Math.max(0, press - dt * 3.5);
     const dip = 0.22 * Math.sin(Math.min(press, 1) * Math.PI);
     pump.position.y = pumpY - dip; nozzle.position.y = nozzleY - dip;
@@ -1573,7 +1573,7 @@ renderer.setAnimationLoop(time => {
     nav.querySelectorAll('div').forEach(d => { d.style.color = +d.dataset.i === ci ? (window.__dark > .5 ? '#f6ece6' : '#6e0a24') : ''; });
   }
   let tp = performance.now();
-  const tick = (now) => { const dt = Math.min((now - tp) / 1000, .1); tp = now; const d = scrollY - sy; if (Math.abs(d) > .05) { sy += matchMedia('(prefers-reduced-motion: reduce)').matches ? d : d * (1 - Math.exp(-dt * 5)); on(); } requestAnimationFrame(tick); };   // time-based, so it settles in ~0.6s at any frame rate
+  const tick = (now) => { const dt = Math.max(0, Math.min((now - tp) / 1000, .1)); tp = now; const d = scrollY - sy; if (Math.abs(d) > .05) { sy += matchMedia('(prefers-reduced-motion: reduce)').matches ? d : d * (1 - Math.exp(-dt * 5)); on(); } requestAnimationFrame(tick); };   // time-based, so it settles in ~0.6s at any frame rate
   addEventListener('resize', on); sy = scrollY; on(); requestAnimationFrame(tick);
 })();
 </script>
@@ -1667,7 +1667,7 @@ renderer.setAnimationLoop(time => {
   });
   let last = performance.now();
   const tick = now => {
-    const dt = Math.min((now - last) / 1000, .05); last = now;
+    const dt = Math.max(0, Math.min((now - last) / 1000, .05)); last = now;
     if(essence && progress===1){requestAnimationFrame(tick);return}
     const a = Math.max(0, 1 - scrollY / (innerHeight * .7));   // hero only
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
