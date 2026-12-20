@@ -408,6 +408,7 @@ try {
   throw e;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
+if (lite) { renderer.transmissionResolutionScale = .5; renderer.transmissionSamples = 2; }   // phones: the see-through liquid pass is already blurred, so it can render at half size
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.localClippingEnabled = true;

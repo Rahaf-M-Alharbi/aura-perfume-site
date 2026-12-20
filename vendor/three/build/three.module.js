@@ -29002,6 +29002,8 @@ class WebGLRenderer {
 
 		this.clippingPlanes = [];
 		this.localClippingEnabled = false;
+		this.transmissionResolutionScale = 1;   // local patch (backported from newer three): scales the transmission pass
+		this.transmissionSamples = 4;   // local patch: MSAA samples of the transmission pass
 
 		// physically based shading
 
@@ -30337,7 +30339,7 @@ class WebGLRenderer {
 					generateMipmaps: true,
 					type: ( extensions.has( 'EXT_color_buffer_half_float' ) || extensions.has( 'EXT_color_buffer_float' ) ) ? HalfFloatType : UnsignedByteType,
 					minFilter: LinearMipmapLinearFilter,
-					samples: 4,
+					samples: _this.transmissionSamples,
 					stencilBuffer: stencil,
 					resolveDepthBuffer: false,
 					resolveStencilBuffer: false,
@@ -30359,7 +30361,7 @@ class WebGLRenderer {
 			const transmissionRenderTarget = currentRenderState.state.transmissionRenderTarget[ camera.id ];
 
 			const activeViewport = camera.viewport || _currentViewport;
-			transmissionRenderTarget.setSize( activeViewport.z, activeViewport.w );
+			transmissionRenderTarget.setSize( Math.max( 1, Math.floor( activeViewport.z * _this.transmissionResolutionScale ) ), Math.max( 1, Math.floor( activeViewport.w * _this.transmissionResolutionScale ) ) );
 
 			//
 
