@@ -1220,6 +1220,7 @@ renderer.domElement.style.touchAction='pan-y';
 const canvas=renderer.domElement, spin=document.querySelector('#spin');
 const turn=document.querySelector('#turn'), front=document.querySelector('#front');
 let drag=null, angle=0;
+let swing=0, swingGoal=0, swingApplied=0;   // a drag turns the bottle, then it springs back, like the opening hero
 function rotateBottle(degrees){
   angle=degrees;
   bottle.rotation.y=THREE.MathUtils.degToRad(angle);
@@ -1232,15 +1233,15 @@ const REST=-25;   // degrees: the bottle rests turned, showing one side
 rotateBottle(REST);
 front.onclick=()=>resetCamera();
 canvas.onpointerdown=e=>{
-  if(controls.enabled || turn.hidden || !e.isPrimary || e.button!==0)return;
+  if(controls.enabled || turn.hidden || !e.isPrimary || e.button!==0 || scrollY>get('spray').offsetTop-innerHeight*.4)return;   // not once the spray scene starts
   canvas.setPointerCapture(e.pointerId);
-  drag={x:e.clientX,start:angle,id:e.pointerId};
+  drag={x:e.clientX,id:e.pointerId};
   canvas.style.cursor='grabbing';
 };
 canvas.onpointermove=e=>{
-  if(drag?.id===e.pointerId)rotateBottle(drag.start+(e.clientX-drag.x)*360/Math.min(innerWidth,620));
+  if(drag?.id===e.pointerId)swingGoal=Math.max(-1.35,Math.min(1.35,(e.clientX-drag.x)*.009));
 };
-canvas.onlostpointercapture=()=>{drag=null;canvas.style.cursor='grab'};
+canvas.onlostpointercapture=()=>{drag=null;swingGoal=0;canvas.style.cursor='grab'};
 const get=id=>document.getElementById(id);
 let inspecting=false, capped=false, collared=false;
 const studioPanel=get('studio');
@@ -1836,6 +1837,7 @@ function frame(time) {
   bottle.visible=appear>.002;
   bottle.position.y=-12*(1-appear);
   shadow.material.opacity=appear;
+  bottle.rotation.y-=swingApplied;   // lift last frame's drag turn off before the scenes set the base pose
   pour(p,fill,time);
   if(beforePour){ blob.visible=blobSize>.003; blob.scale.setScalar(Math.max(.001,blobSize)); blob.position.x=spread; }
   else {blob.scale.setScalar(1);blob.position.x=0;}
@@ -1864,6 +1866,9 @@ function frame(time) {
   shadow.position.x = sx * Math.cos(az) + sz * Math.sin(az);
   shadow.position.z = -sx * Math.sin(az) + sz * Math.cos(az);
   compose(dt);
+  swing+=(swingGoal-swing)*(1-Math.exp(-dt*(swingGoal===0?3.4:18)));   // same easing as the hero: quick to follow, slow to settle back
+  if(Math.abs(swing)<.001&&swingGoal===0)swing=0;
+  bottle.rotation.y+=swing; swingApplied=swing;
   spray();
   boxScene(); bagScene();
   endingScene();
