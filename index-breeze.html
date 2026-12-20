@@ -1528,6 +1528,7 @@ const loop = time => {
   if (!window.__paused) renderer.render(scene, camera);
 };
 renderer.setAnimationLoop(loop);
+requestAnimationFrame(() => requestAnimationFrame(() => { window.__heroReady = true; }));   // first frames drawn: the parent may start its intro
 window.__setLoop = on => renderer.setAnimationLoop(on ? loop : null);   // the parent stops this scene's loop while it is hidden behind the story
 </script>
 <script>

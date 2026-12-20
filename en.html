@@ -194,6 +194,7 @@ canvas {display:block;touch-action:none;cursor:grab}
   /* tall screens: compact boxing text, so the box above it keeps its size */
   @media(max-aspect-ratio:4/5){#boxing-copy{bottom:3.5%} #boxing-copy h2{margin:0 0 8px} #boxing-copy .sub{font-size:16px;margin:0 0 12px}}
 </style><style>@media(pointer:coarse) and (max-width:820px){#fog{backdrop-filter:blur(3px) saturate(1.12) brightness(1.08);-webkit-backdrop-filter:blur(3px) saturate(1.12) brightness(1.08)}}</style>
+<style>html:has(#env):not(.go) *,html:has(#env):not(.go) *::before,html:has(#env):not(.go) *::after{animation-play-state:paused !important}</style>
 </head><body id="start">
 <div id="frame" aria-hidden="true"></div>
 <div id="env" aria-hidden="true">
@@ -209,7 +210,16 @@ canvas {display:block;touch-action:none;cursor:grab}
   document.documentElement.style.overflow = 'hidden';
   const done = () => { document.documentElement.classList.add("opened"); env.remove(); document.documentElement.style.overflow = ''; };
   env.addEventListener('animationend', e => { if (e.animationName === 'envB' || e.animationName === 'envDrop') done(); });
-  env.addEventListener('click', done); setTimeout(done, 7000);
+  env.addEventListener('click', done);
+  // The intro is a CSS timeline, so it ran from page load while the phone was still busy loading and compiling the 3D scenes: the card came out early or late.
+  // Hold every intro animation (see the .go rule in the style) until both scenes have drawn once, then start them all together.
+  const t0 = performance.now();   // the iframe is created after this script, so it is looked up on each check
+  const go = () => { const r = document.documentElement.classList; if (r.contains('go')) return; r.add('go'); setTimeout(done, 7000); };
+  (function wait() {
+    const hero = document.getElementById('hero-frame');
+    if ((window.__mainReady && hero && hero.contentWindow && hero.contentWindow.__heroReady) || performance.now() - t0 > 9000) requestAnimationFrame(() => requestAnimationFrame(go));
+    else setTimeout(wait, 100);
+  })();
 })();
 </script>
 <div id="bottle-drag" aria-hidden="true"></div>
@@ -2078,6 +2088,7 @@ else renderer.setAnimationLoop(()=>{
   // the hero iframe covers this scene until the page has scrolled 40% of the hero: nothing here is visible, so skip the whole frame
   if(warm&&fixed===null&&!inspecting&&scrollY<=heroSpace.offsetHeight*.4){clock.getDelta();return;}   // getDelta keeps the next dt small
   frame(calm.matches?0:clock.elapsedTime);
+  if(warm)window.__mainReady=true;   // first draw done: the intro may start
 });
 </script>
 <script>
@@ -2163,6 +2174,36 @@ else renderer.setAnimationLoop(()=>{
     scrollTo({ top: scrollY + step, behavior: 'instant' });
     raf = requestAnimationFrame(tick);
   };
+  // the ingredients scene is a little heavier still
+  const factor = y => {
+    const ing = el('ingredients'), hero = el('hero-space').offsetHeight, pour = hero + .34 * (ing.offsetTop - innerHeight - hero);
+    return y > pour && y < ing.offsetTop + ing.offsetHeight ? .7 : 1;
+  };
+  // phones: finger drags move a target the same way, so touch scrolling is heavy too (taken over only for vertical drags that start outside the bottle viewer)
+  const TOUCH = .4;   // share of the finger's distance the page follows; 1 = normal
+  if (matchMedia('(pointer:coarse)').matches) {
+    let lx = 0, ly = 0, vy = 0, lt = 0, mode = 0;   // mode: 0 undecided, 1 ours, -1 browser's
+    addEventListener('touchstart', e => {
+      mode = e.touches.length === 1 && !e.target.closest('#bottle-drag,#studio,input,select,textarea') ? 0 : -1;
+      lx = e.touches[0].clientX; ly = e.touches[0].clientY; vy = 0; lt = e.timeStamp;
+    }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (mode < 0 || e.touches.length !== 1 || document.documentElement.style.overflow === 'hidden' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const t = e.touches[0], dx = lx - t.clientX, dy = ly - t.clientY, dt = Math.max(1, e.timeStamp - lt);
+      if (mode === 0) { if (Math.abs(dx) > Math.abs(dy)) { mode = -1; return; } mode = 1; }
+      if (!e.cancelable) return;
+      e.preventDefault();
+      lx = t.clientX; ly = t.clientY; lt = e.timeStamp; vy = .8 * vy + .2 * dy / dt;
+      if (busy() && dy > 0) return;
+      const move = dy * TOUCH * factor(target ?? scrollY);
+      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, (target ?? scrollY) + move));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: false });
+    addEventListener('touchend', () => {   // a short, damped fling
+      if (mode !== 1 || target === null || Math.abs(vy) < .3 || (busy() && vy > 0)) return;
+      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + Math.max(-.6, Math.min(.6, vy / 4)) * 4 * 160 * TOUCH * factor(target)));
+    }, { passive: true });
+  }
   addEventListener('wheel', e => {
     if (e.ctrlKey || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.style.overflow === 'hidden') return;
     const vh = innerHeight, hero = el('hero-space').offsetHeight, box = el('boxing').offsetTop;
