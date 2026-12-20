@@ -1437,7 +1437,7 @@ function spray(){
   aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*3.5));
   if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+200;
   const since=burst===null||now<burst?-1:(now-burst)/1000;
-  window.__sprayBusy=raw>1.05&&(burst===null||since<1.4);   // the slow-zone script holds the page here until the wet screen has shown
+  window.__sprayBusy=raw>1.05&&(burst===null||since<.9);   // the slow-zone script holds the page here until the wet screen has shown
   // two-step press: down fast, spring back
   const press=since<0||calm.matches?0:smoothstep(since,0,.2)*(1-smoothstep(since,.9,1.3));
   head.position.y-=.45*press;   // showParts resets this every frame
