@@ -1679,14 +1679,14 @@ window.__setLoop = on => renderer.setAnimationLoop(on ? loop : null);   // the p
     progress = Math.min(1,Math.max(0,e.data.auraProgress));
     const wasPaused = window.__paused; window.__paused = progress >= .8;
     if (wasPaused !== window.__paused) window.__setLoop?.(!window.__paused);
-    const fade = Math.min(1,Math.max(0,(progress-.34)/.30));
+    const fade = Math.min(1,Math.max(0,(progress-.26)/.22));
     const layer = document.getElementById('stage');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const edge = (progress-.27)/.46*100;
+    const edge = (progress-.2)/.36*100;
     layer.style.maskImage = calm || progress===0 ? 'none' :
       `linear-gradient(to top right,transparent ${edge-9}%,black ${edge+9}%)`;
     layer.style.opacity = calm ? 1-fade*fade*(3-2*fade) : 1;
-    cv.style.opacity = Math.max(0,1-progress*3);
+    cv.style.opacity = Math.max(0,1-progress*4);
   });
   let last = performance.now();
   const tick = now => {
