@@ -2184,7 +2184,10 @@ else renderer.setAnimationLoop(()=>{
   // the ingredients scene is a little heavier still
   const factor = y => {
     const ing = el('ingredients'), hero = el('hero-space').offsetHeight, pour = hero + .34 * (ing.offsetTop - innerHeight - hero);
-    return y < pour ? 1.8 : y < ing.offsetTop + ing.offsetHeight ? .7 : 1;   // hero change-over and the cap scene run faster; ingredients stay a little heavier
+    if (y < pour) return 2.4;                                   // hero change-over and the cap scene: quicker
+    if (y < ing.offsetTop + ing.offsetHeight) return .7;       // pour and ingredients: unchanged, a little heavier
+    const inside = id => y >= el(id).offsetTop && y < el(id).offsetTop + el(id).offsetHeight;
+    return inside('spray') || inside('boxing') || inside('bag') ? 1 : 1.6;   // spray, boxing and bag keep their weight; everything else is quicker
   };
   // phones: finger drags move a target the same way, so touch scrolling is heavy too (taken over only for vertical drags that start outside the bottle viewer)
   const TOUCH = .95;   // share of the finger's distance the page follows; 1 = normal
