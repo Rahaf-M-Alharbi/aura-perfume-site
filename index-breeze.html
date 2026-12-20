@@ -399,14 +399,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ---------- renderer, scene, camera ---------- */
 const stage = document.getElementById('stage');
+const lite = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;   // phones only: lighter GPU load, desktop unchanged
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer = new THREE.WebGLRenderer({ antialias: !(lite && devicePixelRatio >= 2), alpha: true });
 } catch (e) {
   document.getElementById('fallback').style.display = 'flex';
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.localClippingEnabled = true;
