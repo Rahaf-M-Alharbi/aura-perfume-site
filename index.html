@@ -193,7 +193,8 @@ canvas {display:block;touch-action:none;cursor:grab}
   @media(max-width:600px){#composition .note em,#composition .intro{display:none}}
   /* tall screens: compact boxing text, so the box above it keeps its size */
   @media(max-aspect-ratio:4/5){#boxing-copy{bottom:3.5%} #boxing-copy h2{margin:0 0 8px} #boxing-copy .sub{font-size:16px;margin:0 0 12px}}
-</style></head><body id="start">
+</style><style>@media(pointer:coarse) and (max-width:820px){#fog{backdrop-filter:blur(3px) saturate(1.12) brightness(1.08);-webkit-backdrop-filter:blur(3px) saturate(1.12) brightness(1.08)}}</style>
+</head><body id="start">
 <div id="frame" aria-hidden="true"></div>
 <div id="env" aria-hidden="true">
   <div class="body"><i class="l"></i><i class="r"></i><i class="b"></i></div>
@@ -1425,7 +1426,7 @@ function spray(){
   aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*3.5));
   if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+200;
   const since=burst===null||now<burst?-1:(now-burst)/1000;
-  window.__sprayBusy=raw>1.05&&(burst===null||since<2.8);   // the slow-zone script holds the page here until the wet screen has shown
+  window.__sprayBusy=raw>1.05&&(burst===null||since<1.4);   // the slow-zone script holds the page here until the wet screen has shown
   // two-step press: down fast, spring back
   const press=since<0||calm.matches?0:smoothstep(since,0,.2)*(1-smoothstep(since,.9,1.3));
   head.position.y-=.45*press;   // showParts resets this every frame
@@ -1977,7 +1978,7 @@ function spawn(){
     const side=Math.random()<.5;
     Object.assign(p,{x:side?rand(-100,-40):rand(-60,innerWidth*.5), y:side?rand(-40,innerHeight*.6):rand(-100,-40),
       sw:rand(.4,1.1), ph:rand(0,6.3), rx:rand(0,6.3), rz:rand(0,6.3), sp:rand(.5,1.6), k:Math.random()});
-    p.blur=Math.abs(depth-.45)*7;   // near and far petals soft, like depth of field
+    p.blur=Math.abs(depth-.45)*7*(lite?.7:1);   // near and far petals soft, like depth of field
     blow(p,0);
   }
   petals.push(p);
@@ -2142,7 +2143,7 @@ else renderer.setAnimationLoop(()=>{
 // slow zones: near pouring, assembling and boxing the same scroll moves the page less. Nothing moves by itself.
 // Delete this block to get normal speed everywhere. Touch, keys, scrollbar and reduced motion are untouched.
 (() => {
-  const SPEED = .25;   // share of normal scroll speed inside a slow zone (1 = normal)
+  const SPEED = .083;   // share of normal scroll speed inside a slow zone (1 = normal)
   const el = id => document.getElementById(id);
   history.scrollRestoration = 'manual';   // refresh starts at the top, not mid-story
   // wheel input only nudges a target; a frame loop eases the page toward it, so the slow zones feel smooth and weighty
@@ -2168,7 +2169,7 @@ else renderer.setAnimationLoop(()=>{
     const pour = hero + .34 * (el('ingredients').offsetTop - vh - hero), done = el('ingredients').offsetTop - vh;
     if (busy() && e.deltaY > 0) { e.preventDefault(); return; }
     const d = e.deltaY * (e.deltaMode ? 30 : 1), from = target ?? scrollY, to = from + d;
-    const slow = [[pour, document.documentElement.scrollHeight]].some(([a, b]) => Math.max(from, to) > a && Math.min(from, to) < b);
+    const slow = [[0, document.documentElement.scrollHeight]].some(([a, b]) => Math.max(from, to) > a && Math.min(from, to) < b);
     if (!slow) { cancelAnimationFrame(raf); raf = 0; target = null; return; }
     e.preventDefault();
     const max = .06 * vh;   // ceiling per wheel event, so a hard flick cannot fly past the scene

@@ -1493,7 +1493,7 @@ document.getElementById('autoRotate').addEventListener('change', e => { controls
 window.__aura = { camera, controls, bottle };   // for testing
 let previousTurnTime=0;
 await renderer.compileAsync(scene, camera);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
-renderer.setAnimationLoop(time => {
+const loop = time => {
   const target=bottle.userData.turnTarget;
   if(target!==undefined){
     const dt=Math.min(.1,(time-previousTurnTime)/1000);
@@ -1526,7 +1526,9 @@ renderer.setAnimationLoop(time => {
   shadow.position.x = sx * Math.cos(az) + sz * Math.sin(az);
   shadow.position.z = -sx * Math.sin(az) + sz * Math.cos(az);
   if (!window.__paused) renderer.render(scene, camera);
-});
+};
+renderer.setAnimationLoop(loop);
+window.__setLoop = on => renderer.setAnimationLoop(on ? loop : null);   // the parent stops this scene's loop while it is hidden behind the story
 </script>
 <script>
 // scroll: hero (free viewer) -> parts separate -> parts reconnect
@@ -1640,6 +1642,7 @@ renderer.setAnimationLoop(time => {
   };
   // Each petal's blur never changes, so it is baked into a padded copy of the sprite once, instead of running a canvas blur filter per petal on every frame.
   // The live filter blurs in screen pixels, so the baked blur is the screen blur divided by the draw scale. Strengths are bucketed so the copies are reused.
+  const softBlur = matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 820;   // softer blur is cheaper to draw on phones
   const blurCache = new Map();
   const blurred = (i, screenBlur, scale) => {
     const base = sprite(i); if (base !== sprites[i]) return null;   // photo not loaded yet: keep the live filter for now
@@ -1673,7 +1676,8 @@ renderer.setAnimationLoop(time => {
   if (essence) addEventListener('message', e => {
     if(e.source !== parent || !Number.isFinite(e.data?.auraProgress)) return;
     progress = Math.min(1,Math.max(0,e.data.auraProgress));
-    window.__paused = progress >= .8;
+    const wasPaused = window.__paused; window.__paused = progress >= .8;
+    if (wasPaused !== window.__paused) window.__setLoop?.(!window.__paused);
     const fade = Math.min(1,Math.max(0,(progress-.34)/.30));
     const layer = document.getElementById('stage');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1705,7 +1709,7 @@ renderer.setAnimationLoop(time => {
       if (!clearance) continue;
       const flip = Math.cos(p.rx);   // tumbling: the petal turns edge-on and back
       c.save(); c.translate(p.x, p.y); c.rotate(p.rz); c.scale(.35 + .65 * Math.abs(flip), 1);
-      c.globalAlpha = clearance * a; const screenBlur = Math.abs(p.z - .45) * 7, embedded = document.documentElement.classList.contains('embed');
+      c.globalAlpha = clearance * a; const screenBlur = Math.abs(p.z - .45) * 7 * (softBlur ? .7 : 1), embedded = document.documentElement.classList.contains('embed');
       const baked = embedded ? blurred(Math.floor(p.k * 8), screenBlur, p.s / 110) : null;
       c.filter = baked ? 'none' : `blur(${screenBlur}px)`;
       if (baked) { c.scale(p.s / 110, p.s / 110); c.drawImage(baked.o, -130 - baked.pad, -130 - baked.pad); }   // the photo petal, blur already baked in
