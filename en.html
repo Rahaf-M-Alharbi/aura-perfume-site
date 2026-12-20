@@ -2195,13 +2195,13 @@ else renderer.setAnimationLoop(()=>{
       e.preventDefault();
       lx = t.clientX; ly = t.clientY; lt = e.timeStamp; vy = .8 * vy + .2 * dy / dt;
       if (busy() && dy > 0) return;
-      const move = dy * TOUCH * factor(target ?? scrollY);
+      const move = dy * TOUCH;
       target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, (target ?? scrollY) + move));
       if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: false });
     addEventListener('touchend', () => {   // a short, damped fling
       if (mode !== 1 || target === null || Math.abs(vy) < .3 || (busy() && vy > 0)) return;
-      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + Math.max(-.6, Math.min(.6, vy / 4)) * 4 * 160 * TOUCH * factor(target)));
+      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + Math.max(-.6, Math.min(.6, vy / 4)) * 4 * 160 * TOUCH));
     }, { passive: true });
   }
   addEventListener('wheel', e => {
