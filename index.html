@@ -2180,7 +2180,7 @@ else renderer.setAnimationLoop(()=>{
     return y > pour && y < ing.offsetTop + ing.offsetHeight ? .7 : 1;
   };
   // phones: finger drags move a target the same way, so touch scrolling is heavy too (taken over only for vertical drags that start outside the bottle viewer)
-  const TOUCH = .6;   // share of the finger's distance the page follows; 1 = normal
+  const TOUCH = .8;   // share of the finger's distance the page follows; 1 = normal
   if (matchMedia('(pointer:coarse)').matches) {
     let lx = 0, ly = 0, vy = 0, lt = 0, mode = 0;   // mode: 0 undecided, 1 ours, -1 browser's
     addEventListener('touchstart', e => {
