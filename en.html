@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA — The Essence</title>
+<meta name="description" content="AURA eau de parfum: a scent built in layers, from pink pepper and rose petal to amber.">
+<meta name="theme-color" content="#691b33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AURA — The Essence">
+<meta property="og:description" content="AURA eau de parfum: a scent built in layers, from pink pepper and rose petal to amber.">
+<meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23691b33%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2cc7e%27%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Embedded renderer from products/aura-perfume/versions/23-threejs-parts.
+     The parent page supplies scroll progress instead of the standalone viewer controls. -->
+<style>
+html,body {margin:0;background:#e6bfb6;color:#63152b} #story-space {height:700vh} #stage {position:fixed;inset:0} canvas {width:100%;height:100%} .copy {position:fixed;top:7%;left:7%;font:12px Arial;letter-spacing:.22em} .hint {position:fixed;bottom:6%;left:7%;font:11px Arial;letter-spacing:.18em}
+canvas {display:block;touch-action:none;cursor:grab}
+#fallback {display:none}
+#turn {position:fixed;bottom:max(3vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font:11px Arial;letter-spacing:.14em;color:#63152b;white-space:nowrap}
+#turn[hidden]{display:none}
+#turn input {width:min(38vw,200px);accent-color:#70152e;cursor:ew-resize;margin:0}
+#turn button {background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px 0;min-width:42px}
+#studio{position:fixed;right:16px;top:16px;z-index:4;color:#512335;font:14px Arial;max-height:85dvh;overflow:auto;background:#fffaf4f5;border-radius:14px;box-shadow:0 4px 24px #42142916}
+#studio summary{cursor:pointer;padding:13px 17px;font-weight:600}
+#studio section{width:min(226px,76vw);padding:0 16px 16px;display:grid;gap:12px}
+#studio label,.pair{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#studio input{accent-color:#731833;width:108px;cursor:pointer}
+#studio input[type=color]{border:none;background:none;width:52px;height:29px;padding:0}
+#studio button,#mode{cursor:pointer;color:inherit;background:#f1e5de;border:0;border-radius:8px;padding:10px;font:inherit;flex:1}
+#studio button[aria-pressed=true],#mode{color:white;background:#691b33}
+#mode{position:fixed;top:16px;left:16px;font:14px Arial;padding:13px 17px}
+#studio small{line-height:1.5}
+.copy{display:none}
+#turn{background:#fffaf4e0;padding:3px 14px;border-radius:30px}
+.story-frame{position:fixed;inset:0;background:radial-gradient(ellipse at 52% 48%,#5d001e 0%,#2d0013 55%,#170009 100%);border:20px solid #690a27;clip-path:polygon(5% 0,95% 0,100% 5%,100% 95%,95% 100%,5% 100%,0 95%,0 5%)}
+.story-header{position:fixed;top:42px;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;color:#c69e51;font:500 12px Arial;letter-spacing:.25em;z-index:3;pointer-events:none}
+.story-header span:first-child{background:#f1e4cd;color:#32101d;padding:14px 20px;font:20px Georgia;letter-spacing:.22em}
+#studio,#mode,#turn {display:none!important}.hint{z-index:3;color:#e6c6b8}.copy{display:none}
+@media(max-width:600px){.story-header{top:28px;font-size:9px;letter-spacing:.1em}.story-header span:first-child{font-size:15px;padding:10px}.story-frame{border-width:12px}}
+
+#paper{position:fixed;inset:0;background:linear-gradient(#f8e7d5dc,#eed0b9db),url(images/hero-paper.webp) center/cover;outline:1px solid #99593677;outline-offset:-16px;opacity:0}
+#ingredients{height:275vh;pointer-events:none}
+#composition{position:fixed;inset:0;z-index:5;opacity:0;visibility:hidden}
+#spray{height:220vh}
+#boxing{height:300vh}
+#bag{height:185vh}
+/* ending: the bag stays, rises a little, and rose petals fall past it */
+#details{position:relative;z-index:7;height:220vh;visibility:hidden;color:#f1e4cd;font-family:Georgia,serif;text-align:center}
+/* petals that stay: --gx/--gy is where the bag stands on screen, --bw its width */
+#details .shadow{position:fixed;left:var(--gx);top:var(--gy);width:calc(var(--bw)*1.5);height:calc(var(--bw)*.16);translate:-50% -30%;background:radial-gradient(closest-side,#000c,#0000);pointer-events:none;opacity:var(--petals,0)}
+#details .fall{opacity:var(--petals,0)}
+#details .fall img{position:fixed;left:0;top:0;pointer-events:none;will-change:transform}
+#details .ending{position:fixed;z-index:3;left:5%;right:5%;top:max(66vh,calc(var(--gy,0px) + 14px));opacity:var(--copy,0);transform:translateY(calc((1 - var(--copy,0))*3vh))}
+#details h2{font:normal min(5vw,7vh)/1.05 Georgia;letter-spacing:-.04em;margin:0;text-shadow:0 2px 14px #000a}
+#details em{color:#edcfa2}
+#details .closing-signature{margin:.12em auto 0;color:#9c6d40;font:400 clamp(29px,3.3vw,46px)/1 "Mrs Saint Delafield",cursive;rotate:-4deg;width:max-content;max-width:100%}
+#details .closing-signature svg{display:block;width:min(72vw,335px);height:auto;overflow:visible}
+.closing-signature path{visibility:hidden;stroke-dasharray:1;stroke-dashoffset:1}
+.signed .closing-signature path{animation:pen-stroke var(--time) linear var(--start) forwards}
+@keyframes pen-stroke{from{visibility:visible;stroke-dashoffset:1}to{visibility:visible;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.closing-signature path,.signed .closing-signature path{animation:none;visibility:visible;stroke-dashoffset:0}}
+#details .purchase{margin-top:2.6vh}
+#details button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:1.5em;background:#f5e6ce;border:0;border-radius:40px;color:#421125;padding:0 2.3em;min-height:clamp(44px,6.4vh,60px);font:clamp(11px,1.45vh,14px) Arial;letter-spacing:.16em;text-transform:uppercase;transition:background .3s}
+#details button span+span{border-left:1px solid #42112555;padding-left:1.5em;letter-spacing:.08em}
+#details button:hover,#details button:focus-visible{background:#e6be80}
+#details:focus-within .ending,#details:focus-within footer{opacity:1}
+#details footer{position:fixed;z-index:3;left:7%;right:7%;top:92vh;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;gap:12px;font:11px Arial;letter-spacing:.16em;text-transform:uppercase;color:#edcfa2;opacity:var(--copy,0)}
+#details footer ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;list-style:none;margin:0;padding:0}
+#details footer a{color:inherit;text-decoration:none;padding:6px 0}
+#details footer a:hover{color:#fff}
+@media(max-width:700px) and (orientation:portrait){
+  #details h2{font-size:min(10vw,5.4vh)}
+  #details h2 em{display:block}
+  #details .ending{top:max(min(62vh,calc(92vh - 260px)),calc(var(--gy,0px) + 14px))}   /* stacked footer is taller: keep the button clear of it */
+  #details footer{flex-direction:column;gap:1vh;font-size:clamp(9px,2.4vw,11px);letter-spacing:.08em}
+}
+/* light ending: the cream paper of the opening fades in over the ruby backdrop */
+.story-frame::after{content:'';position:absolute;inset:0;opacity:var(--day,0);background:linear-gradient(#f8e7d5dc,#eed0b9db),url(images/hero-paper.webp) center/cover}
+.story-header.day{color:#681029}
+#details{color:#63152b}
+#details h2{text-shadow:none}
+#details em{color:#9a7536}
+#details button{background:#63152b;color:#f8e7d5}
+#details button span+span{border-color:#f8e7d566}
+#details button:hover,#details button:focus-visible{background:#8a2140}
+#details footer{color:#63152b}
+#details footer a:hover{color:#9a7536}
+#details .shadow{background:radial-gradient(closest-side,#4a072066,#4a072000)}
+#boxing-copy{position:fixed;right:5%;bottom:11%;z-index:16;color:#f1e4cd;text-align:right;opacity:0;visibility:hidden}
+#boxing-copy h2{font:normal clamp(40px,5vw,84px)/1 Georgia;letter-spacing:-.04em;margin:0 0 20px}
+#boxing-copy button{cursor:pointer;background:#f1e4cd;border:0;border-radius:30px;color:#32101d;padding:13px 28px;font:12px Arial;letter-spacing:.2em;text-transform:uppercase}
+@media(max-aspect-ratio:4/5){#boxing-copy{left:0;right:0;text-align:center;bottom:6%}}
+/* wet glass: a fogged pane, then droplets, between the scene and the title */
+#fog,#wet{position:fixed;inset:0;z-index:5;pointer-events:none}
+#wet{width:100%;height:100%}
+#fog{opacity:0;visibility:hidden;backdrop-filter:blur(5px) saturate(1.12) brightness(1.08);-webkit-backdrop-filter:blur(5px) saturate(1.12) brightness(1.08);background:radial-gradient(ellipse at 48% 39%,#ffe3db40, #e9b6b817 55%,transparent 82%);mask-image:radial-gradient(ellipse at 48% 39%,black 12%,#000b 58%,transparent 88%)}
+#spray-copy{position:fixed;right:5%;text-align:right;bottom:11%;z-index:6;color:#f1e4cd;opacity:0;visibility:hidden}
+#spray-copy .sub,#boxing-copy .sub{font:italic clamp(15px,1.5vw,19px)/1.4 Georgia;color:#e3cfb2;margin:-6px 0 22px}
+#spray-copy h2{font:normal clamp(44px,7vw,104px)/1 Georgia;letter-spacing:-.05em;margin:0 0 20px}
+#spray-copy button{cursor:pointer;background:none;border:1px solid #c69e51;border-radius:30px;color:#f1e4cd;padding:12px 24px;font:12px Arial;letter-spacing:.2em;text-transform:uppercase}
+@media(max-aspect-ratio:4/5){#spray-copy{left:0;right:0;text-align:center;bottom:7%}}
+#composition .menu{position:absolute;left:9%;width:38%;top:50%;transform:translateY(-50%)}
+#composition small{font:10px Arial;letter-spacing:.2em;text-transform:uppercase}
+#composition h2{font:normal min(5.5vw,10vh)/1 Georgia;letter-spacing:-.055em;margin:2vh 0 5vh}
+.note{display:flex;align-items:center;text-align:left;width:100%;background:none;border:0;border-top:1px solid #89442e50;color:inherit;cursor:pointer;padding:1.6vh 0;gap:2vw;font:min(2.7vw,5vh) Georgia;opacity:.62}
+.note:last-child{border-bottom:1px solid #89442e50}
+.note img{width:6vw;height:10vh;object-fit:contain}
+.note small{display:block;margin-bottom:6px}
+.note:is(:hover,[aria-pressed=true]){opacity:1}
+.note[aria-pressed=true]::after{content:'✦';margin-left:auto;font-size:.55em}
+/* ingredient cluster: sits under #stage so the bottle is always in front */
+#cluster{position:fixed;inset:0;overflow:hidden;pointer-events:none;opacity:0}
+.specimen{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);object-fit:contain;filter:url(#dehaze) blur(var(--b)) drop-shadow(0 15px 14px #49072036);opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--r) + 30deg)) scale(.5)}
+.specimen.active{opacity:1;transform:translate(-50%,-50%) rotate(var(--r))}
+/* wide screens: fade pieces out before they reach the menu text */
+@media(min-aspect-ratio:4/5){#cluster{-webkit-mask-image:linear-gradient(90deg,#0000 41%,#000 52%);mask-image:linear-gradient(90deg,#0000 41%,#000 52%)}}
+@media(prefers-reduced-motion:no-preference){.specimen{transition:opacity .35s,transform .9s cubic-bezier(.22,.7,.2,1) var(--d)}.note{transition:opacity .3s}}
+@media(max-aspect-ratio: 4/5){
+#composition .menu{inset:7% 8%;width:auto;text-align:center;transform:none}
+#composition h2{font-size:10vw;margin:1vh 0}
+.notes{position:absolute;bottom:0;display:flex;width:100%}
+.note{flex-direction:column;text-align:center;font:4.1vw Georgia;gap:1vh}
+.note:last-child{border-bottom:0}
+.note img{width:16vw;height:7vh}
+#composition small{font-size:9px;letter-spacing:.12em}
+.note[aria-pressed=true]::after{position:absolute;top:-.65em;margin:0;font-size:14px}
+.specimen{left:var(--mx);top:var(--my);width:var(--ms);height:var(--ms)}
+}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@400;500&display=swap"><style>
+/* opening from the first version: envelope, hero, petal transition, frame */
+  /* one fixed ruby frame with cut corners, always on top: the last section scrolls underneath it */
+  #frame { --f:clamp(8px,1.8vw,26px); --c:clamp(18px,3.4vw,48px); position:fixed; inset:0; z-index:20; pointer-events:none; background:#6e0a24;
+    clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+      calc(var(--f) + var(--c)) var(--f), calc(100% - var(--f) - var(--c)) var(--f), calc(100% - var(--f)) calc(var(--f) + var(--c)), calc(100% - var(--f)) calc(100% - var(--f) - var(--c)), calc(100% - var(--f) - var(--c)) calc(100% - var(--f)), calc(var(--f) + var(--c)) calc(100% - var(--f)), var(--f) calc(100% - var(--f) - var(--c)), var(--f) calc(var(--f) + var(--c)), calc(var(--f) + var(--c)) var(--f)); }
+  #env { --tx:url(envelope-texture.webp); position:fixed; inset:0; z-index:100; perspective:1800px; overflow:hidden; cursor:pointer; background:transparent; }
+  #env .body { position:absolute; inset:0; z-index:3; filter:drop-shadow(0 -6px 18px rgba(0,0,0,.5)); animation:envB 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards; }
+  #env .body i { position:absolute; inset:0; display:block; background-size:100% 100%, 720px auto; background-position:0 0, 0 0; }
+  #env .body .l { background-image:linear-gradient(100deg,rgba(0,0,0,.30),rgba(0,0,0,.04) 60%,rgba(0,0,0,.16)), var(--tx); clip-path:polygon(0 0,52% 56%,0 100%); }
+  #env .body .r { background-image:linear-gradient(260deg,rgba(0,0,0,.34),rgba(0,0,0,.06) 60%,rgba(0,0,0,.2)), var(--tx); clip-path:polygon(100% 0,48% 56%,100% 100%); }
+  #env .body .b { background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.18)), var(--tx); clip-path:polygon(0 100%,50% 44%,100% 100%); }
+  #env .flap { position:absolute; left:0; right:0; top:0; height:56%; transform-origin:50% 0; transform-style:preserve-3d; z-index:4; animation:envFlap 1.25s 1.15s cubic-bezier(.5,0,.3,1) forwards; }
+  #env .flap i { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; clip-path:polygon(0 0,100% 0,50% 100%); }
+  #env .flap .a { background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.22)), var(--tx); background-size:100% 100%, 720px auto; }
+  #env .flap .b { background:linear-gradient(180deg,#a67c37,#d2ae66); transform:rotateX(180deg); }
+  #env .seal { position:absolute; left:50%; top:56%; width:clamp(90px,13vw,165px); aspect-ratio:1; translate:-50% -50%; z-index:6; background:url("aura-wax-seal.webp") center / contain no-repeat; filter:drop-shadow(0 6px 6px rgba(0,0,0,.4)); transform-origin:50% 18%; animation:envSeal .75s .75s cubic-bezier(.4,0,.3,1) forwards; }
+  /* the hero rises out of the envelope while the flap opens */
+  #hero-frame { animation:heroUp 1.5s 1.8s cubic-bezier(.3,.7,.25,1) backwards; }
+  @keyframes heroUp { from { transform:translateY(85vh) scale(.94); } to { transform:none; } }
+  @keyframes envSeal { 0%, 15% { transform:perspective(600px) rotateX(0) translateY(0); opacity:1; } 60% { transform:perspective(600px) rotateX(-38deg) translateY(-8%); opacity:1; } 100% { transform:perspective(600px) rotateX(-70deg) translateY(-18%); opacity:0; } }
+  @keyframes envFlap { 0% { transform:rotateX(0); z-index:4; } 49% { z-index:4; } 50% { z-index:0; } 100% { transform:rotateX(-180deg); z-index:0; } }
+  @keyframes envB { to { transform:translateY(102%); } }
+  @media (prefers-reduced-motion:reduce) { #env { display:none; } }
+  .story-frame{border:0;clip-path:none}
+  .story-header{z-index:21}
+  #hero-space{height:200vh}
+  #hero-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;pointer-events:none;color-scheme:normal}
+
+  .opened #hero-frame{animation:none}
+  .story-header{display:grid;grid-template-columns:1fr auto 1fr;color:#efd7b0;font-size:clamp(9px,.82vw,12px)}
+  .story-header span:first-child{background:none;color:inherit;padding:0}
+  .story-header span:last-child{text-align:right}
+  .story-header.light{color:#681029}
+  #discover,#cap-title{position:fixed;left:50%;translate:-50% 0;white-space:nowrap;text-align:center}
+  #discover{z-index:15;bottom:max(5.5vh,34px);padding:12px 20px;background:none;border:0;color:#681029;cursor:pointer;font:500 10px Arial;letter-spacing:.24em;text-transform:uppercase}
+  #bottle-drag{position:fixed;z-index:12;left:50%;top:21%;translate:-50% 0;width:min(44vw,380px);height:52%;cursor:grab;touch-action:pan-y} #bottle-drag:active{cursor:grabbing}
+  #discover::after{content:"";display:block;width:9px;height:9px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:8px auto 0}
+  #opening-signature{position:fixed;z-index:15;left:50%;bottom:max(17vh,118px);width:min(90%,620px);translate:-50% 0;rotate:-4deg;text-align:center;color:#681029;font:400 clamp(40px,5.5vw,78px)/.9 "Mrs Saint Delafield",cursive;pointer-events:none;animation:heroUp 1.5s 1.8s cubic-bezier(.3,.7,.25,1) backwards}
+  @media(prefers-reduced-motion:reduce){#opening-signature{animation:none}}
+  #cap-title{z-index:4;bottom:17%;margin:0;color:#f6dfc6;font:400 clamp(30px,4vw,68px) Marcellus,Georgia,serif;pointer-events:none}
+  @media(max-width:600px){.story-header{letter-spacing:.08em;font-size:8px}.story-header span:first-child{font-size:14px}}
+  @media(prefers-reduced-motion:reduce){#hero-frame{animation:none}#hero-space{height:50vh}}
+
+  /* type: Marcellus for headings (matches the AURA wordmark), Cormorant italic for the soft lines, Jost for small caps and buttons */
+  #cap-title,#composition h2,#composition .note,#spray-copy h2,#boxing-copy h2,#details h2{font-family:Marcellus,Georgia,serif;letter-spacing:.005em}
+  #spray-copy .sub,#boxing-copy .sub,#details h2 em,#cap-title .line,#composition .intro,#composition .note em{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500}
+  .story-header,#discover,#composition small,#spray-copy button,#boxing-copy button,#details button,#details footer{font-family:Jost,"Helvetica Neue",sans-serif}
+  .story-header span:first-child{font-family:Marcellus,Georgia,serif}
+  #spray-copy .sub,#boxing-copy .sub{font-size:clamp(18px,1.9vw,25px)}
+  #cap-title .line{display:block;font-size:clamp(17px,1.7vw,24px);margin-top:6px;opacity:.85}
+  #composition .intro{font-size:clamp(17px,1.6vw,23px);line-height:1.3;margin:-3vh 0 3vh}
+  #composition .note em{display:block;font-size:.72em;line-height:1.3;opacity:.8}
+  /* a cream glow keeps the title and note names readable over the pieces */
+  @media(max-aspect-ratio:4/5){#composition h2,#composition small,#composition .note span{text-shadow:0 0 6px #f5e3d2,0 0 14px #f5e3d2,0 0 24px #f5e3d2}}
+  @media(max-width:600px){#composition .note em,#composition .intro{display:none}}
+  /* tall screens: compact boxing text, so the box above it keeps its size */
+  @media(max-aspect-ratio:4/5){#boxing-copy{bottom:3.5%} #boxing-copy h2{margin:0 0 8px} #boxing-copy .sub{font-size:16px;margin:0 0 12px}}
+</style></head><body id="start">
+<div id="frame" aria-hidden="true"></div>
+<div id="env" aria-hidden="true">
+  <div class="body"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+  <div class="flap"><i class="a"></i><i class="b"></i></div>
+  <div class="seal"></div>
+</div>
+<script>
+// lock scrolling while the envelope plays; click skips it
+(() => {
+  const env = document.getElementById('env'); if (!env) return;
+  if (scrollY > 5 || matchMedia('(prefers-reduced-motion: reduce)').matches) { env.remove(); return; }
+  document.documentElement.style.overflow = 'hidden';
+  const done = () => { document.documentElement.classList.add("opened"); env.remove(); document.documentElement.style.overflow = ''; };
+  env.addEventListener('animationend', e => { if (e.animationName === 'envB' || e.animationName === 'envDrop') done(); });
+  env.addEventListener('click', done); setTimeout(done, 7000);
+})();
+</script>
+<div id="bottle-drag" aria-hidden="true"></div>
+<p id="opening-signature">Leave a little of you behind.</p>
+<iframe id="hero-frame" src="index-breeze.html?embed&essence&mobilebehind&v=32" title="AURA: a scent is built in layers" tabindex="-1"></iframe>
+<div class="story-frame" aria-hidden="true"></div><header class="story-header"><span>AURA</span><span>CHAPTER 02 / 03</span><span>EAU DE PARFUM</span></header><div id="paper"></div><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="dehaze" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.35" intercept="-.3"/></feComponentTransfer></filter></svg><div id="cluster" aria-hidden="true"></div><div id="stage"></div><div class="copy">AURA / LIQUID STUDY</div><div class="hint">SCROLL TO DISCOVER ↓</div><div id="fallback">WebGL unavailable</div>
+<div id="turn" hidden><label for="spin">SPIN</label><input id="spin" type="range" min="-180" max="180" value="0" aria-label="Bottle rotation in degrees"><button id="front" title="Reset to front" aria-label="Reset to front">0°</button></div>
+<button id="mode">Inspect bottle</button>
+<details id="studio" open><summary>Bottle studio</summary><section>
+<div class="pair"><button id="collarToggle" aria-pressed="false">Collar</button><button id="capToggle" aria-pressed="false">Cap</button></div>
+<label>Perfume <input type="color" id="tint" value="#a80a36"></label>
+<label>Background <input type="color" id="backdrop" value="#e6bfb6"></label>
+<label>Brightness <input id="brightness" type="range" min=".35" max="2.4" step=".01" value="1"></label>
+<label>Light angle <input id="direction" type="range" min="-180" max="180" value="0"></label>
+<label>Shadows <input id="shade" type="range" min="0" max="1.5" value=".55" step=".01"></label>
+<small>Inspect bottle to orbit with a drag, pan with right-drag, or zoom with the wheel. On touch, swipe or pinch with two fingers.</small>
+<div class="pair"><button id="recenter">Reset view</button><button id="restore">Reset all</button></div>
+</section></details>
+<button id="discover">Explore the bottle</button>
+<h2 id="cap-title">The Cap<span class="line">Gold, weighted, the last touch.</span></h2>
+<div id="hero-space" aria-hidden="true"></div>
+<div id="story-space" aria-hidden="true"></div>
+<section id="ingredients" aria-labelledby="ingredients-title">
+  <div id="composition"><div class="menu">
+    <small>Chapter 03 / 03</small><h2 id="ingredients-title">The Ingredients</h2>
+    <p class="intro">Three notes that open slowly, one after another.</p>
+    <div class="notes">
+      <button class="note"><img src="images/pepper-tight.webp" alt=""><span><small>Top note</small>Pink pepper<em>Bright, the first hello</em></span></button>
+      <button class="note"><img src="images/petal-big.webp" alt=""><span><small>Heart note</small>Rose petal<em>Soft, the heart of it</em></span></button>
+      <button class="note"><img src="images/amber-tight.webp" alt=""><span><small>Base note</small>Amber<em>Warm, what stays behind</em></span></button>
+    </div>
+  </div></div>
+</section>
+<div id="fog" aria-hidden="true"></div><canvas id="wet" aria-hidden="true"></canvas>
+<section id="spray" aria-labelledby="spray-title">
+  <div id="spray-copy"><h2 id="spray-title">One press</h2><p class="sub">Pink pepper, rose and amber, all at once.<br>Let it settle, then lean in.</p><button type="button">Spray again</button></div>
+</section>
+<section id="boxing" aria-labelledby="boxing-title">
+  <div id="boxing-copy"><h2 id="boxing-title">Yours</h2><p class="sub">Boxed in silk, ready to give.<br>Or to keep for yourself.</p><button type="button">Add to bag</button></div>
+</section>
+<section id="bag" aria-label="Your AURA shopping bag"></section>
+<section id="details" aria-labelledby="details-title">
+  <div class="shadow" aria-hidden="true"></div><div class="fall" aria-hidden="true"></div>
+  <div class="ending">
+    <h2 id="details-title">A little of you, <em>left behind</em></h2>
+    <p class="closing-signature" aria-hidden="true"><svg viewBox="-2 0 299 49" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(4 13)" d="M1 19 C-2 8 23 -15 20 -4 C18 4 2 25 0 24 C2 17 11 17 19 12" pathLength="1" style="--start:0.00s;--time:0.22s"/>
+<path transform="translate(23 13)" d="M0 12 Q11 7 7 5 C2 3 -3 21 10 12" pathLength="1" style="--start:0.22s;--time:0.13s"/>
+<path transform="translate(33 13)" d="M0 12 Q5 2 10 6 C4 1 -3 21 5 15 L11 6 Q5 23 12 12" pathLength="1" style="--start:0.35s;--time:0.13s"/>
+<path transform="translate(45 13)" d="M0 12 Q7 -2 4 11 Q1 24 11 8 Q10 12 12 12" pathLength="1" style="--start:0.48s;--time:0.13s"/>
+<path transform="translate(57 13)" d="M0 12 Q11 7 7 5 C2 3 -3 21 10 12" pathLength="1" style="--start:0.61s;--time:0.13s"/>
+<path transform="translate(74 13)" d="M0 12 Q5 2 10 6 C4 1 -3 21 5 15 L11 6 Q5 23 12 12" pathLength="1" style="--start:0.83s;--time:0.13s"/>
+<path transform="translate(93 13)" d="M0 12 C18 -9 10 -16 4 2 Q-3 24 9 12" pathLength="1" style="--start:1.05s;--time:0.22s"/>
+<path transform="translate(102 13)" d="M0 12 L5 6 Q-1 21 7 12" pathLength="1" style="--start:1.27s;--time:0.13s"/>
+<path transform="translate(109 13)" d="M0 12 L10 -3 Q-4 24 8 12" pathLength="1" style="--start:1.40s;--time:0.13s"/>
+<path transform="translate(117 13)" d="M0 12 L10 -3 Q-4 24 8 12" pathLength="1" style="--start:1.53s;--time:0.13s"/>
+<path transform="translate(125 13)" d="M0 12 C18 -9 10 -16 4 2 Q-3 24 9 12" pathLength="1" style="--start:1.66s;--time:0.22s"/>
+<path transform="translate(134 13)" d="M0 12 Q11 7 7 5 C2 3 -3 21 10 12" pathLength="1" style="--start:1.88s;--time:0.13s"/>
+<path transform="translate(102 13)" d="M7 1 l.5 -.8" pathLength="1" style="--start:2.01s;--time:0.08s"/>
+<path transform="translate(109 13)" d="M2 4 l10 -1" pathLength="1" style="--start:2.09s;--time:0.08s"/>
+<path transform="translate(117 13)" d="M2 4 l10 -1" pathLength="1" style="--start:2.17s;--time:0.08s"/>
+<path transform="translate(151 13)" d="M0 12 C3 1 13 3 7 13 C0 23 -2 11 5 6 Q6 13 11 12" pathLength="1" style="--start:2.34s;--time:0.13s"/>
+<path transform="translate(162 13)" d="M0 12 Q18 -16 12 -9 Q6 -8 1 24 Q-2 33 0 15 Q2 13 10 12" pathLength="1" style="--start:2.47s;--time:0.22s"/>
+<path transform="translate(179 13)" d="M0 12 Q8 -3 4 10 Q0 24 12 6 C9 17 4 35 -2 30 Q-5 26 12 12" pathLength="1" style="--start:2.78s;--time:0.22s"/>
+<path transform="translate(191 13)" d="M0 12 C3 1 13 3 7 13 C0 23 -2 11 5 6 Q6 13 11 12" pathLength="1" style="--start:3.00s;--time:0.13s"/>
+<path transform="translate(202 13)" d="M0 12 L6 5 Q-2 26 12 6 Q6 23 12 12" pathLength="1" style="--start:3.13s;--time:0.13s"/>
+<path transform="translate(221 13)" d="M0 12 Q16 -9 11 -10 Q5 -7 0 17 Q12 -1 9 10 Q7 18 11 12" pathLength="1" style="--start:3.35s;--time:0.22s"/>
+<path transform="translate(232 13)" d="M0 12 Q11 7 7 5 C2 3 -3 21 10 12" pathLength="1" style="--start:3.57s;--time:0.13s"/>
+<path transform="translate(242 13)" d="M0 12 Q17 -12 11 -10 Q6 -9 0 17 Q17 -4 9 12 Q7 18 12 12" pathLength="1" style="--start:3.70s;--time:0.22s"/>
+<path transform="translate(254 13)" d="M0 12 L5 6 Q-1 21 7 12" pathLength="1" style="--start:3.92s;--time:0.13s"/>
+<path transform="translate(261 13)" d="M0 12 L5 6 L1 17 Q17 -4 10 12 Q8 18 13 12" pathLength="1" style="--start:4.05s;--time:0.13s"/>
+<path transform="translate(274 13)" d="M0 12 Q5 2 10 6 C3 2 -3 22 5 15 L17 -9 Q3 23 12 12" pathLength="1" style="--start:4.18s;--time:0.22s"/>
+<path transform="translate(286 13)" d="M1 16 l.4 -.3" pathLength="1" style="--start:4.40s;--time:0.13s"/>
+<path transform="translate(254 13)" d="M7 1 l.5 -.8" pathLength="1" style="--start:4.53s;--time:0.08s"/></svg></p>
+    <div class="purchase">
+      <button type="button" id="details-bag"><span>Add to bag</span><span>SAR 450</span></button>
+    </div>
+  </div>
+  <footer>
+    <a href="#start">Back to top ↑</a>
+    <!-- links: swap # for the real addresses once they exist -->
+    <ul><li><a href="#">Instagram</a></li><li><a href="#">Contact</a></li><li><a href="#">Delivery &amp; returns</a></li><li><a href="index.html" hreflang="ar" lang="ar">العربية</a></li></ul>
+  </footer>
+</section>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- renderer, scene, camera ---------- */
+const stage = document.getElementById('stage');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'flex';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.localClippingEnabled = true;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+renderer.setClearColor(0x25000e,0);
+/* ---------- photo-studio environment: dark room + bright soft boxes ---------- */
+// This is what the glass and gold reflect. Bright panels on a dark surround
+// are what give real product shots their crisp edge highlights.
+// Lighting settings (all driven by the sliders in the panel)
+const L = { angle: -58, height: 40, bright: 1, warm: 0.5, shade: 0.55 };
+const lightU = {
+  uLight: { value: new THREE.Vector3() },   // direction TO the key light, in camera space
+  uDark:  { value: new THREE.Vector3() },   // direction of the shadow side
+  uShade: { value: L.shade },
+};
+function lightVec() {
+  const az = THREE.MathUtils.degToRad(L.angle), el = THREE.MathUtils.degToRad(L.height);
+  return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+}
+function studio() {
+  const s = new THREE.Scene();
+  const warmTint = (k) => new THREE.Color(1, 1 - 0.38 * L.warm, 1 - 0.72 * L.warm).multiplyScalar(k * L.bright);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(60, 48, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#2e1f18'), side: THREE.BackSide })
+  );
+  s.add(dome);
+  const warmFloor = new THREE.Mesh(
+    new THREE.CircleGeometry(60, 48),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#4a3226'), side: THREE.DoubleSide })
+  );
+  warmFloor.rotation.x = -Math.PI / 2; warmFloor.position.y = -12;
+  s.add(warmFloor);
+  // soft box placed by direction (azimuth from the front, elevation) around the bottle
+  const box = (w, h, azDeg, elDeg, k, tinted = true) => {
+    const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg), R = 40;
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: tinted ? warmTint(k) : new THREE.Color(1, 1, 1).multiplyScalar(k * L.bright), side: THREE.DoubleSide })
+    );
+    m.position.set(R * Math.sin(az) * Math.cos(el), 4 + R * Math.sin(el), R * Math.cos(az) * Math.cos(el));
+    m.lookAt(0, 4, 0); s.add(m);
+  };
+  const A = L.angle, E = L.height;
+  box(26, 26, A,        E,        5);       // KEY: big soft box in the chosen direction
+  box(12, 40, A - 30,   8,        2.0);     // strip on the key side
+  box(22, 16, -24, 74, .85);
+  box(23, 32, -29, 18, .68);
+  box(5, 46, 89, 8, 1.45, false);
+  box(9, 38, -138, 18, 3.2);
+  box(14,  6, A - 150,  28,       3, false);// rim light behind, key side
+  box(30,  8, -A,       4,        0.45, false); // almost nothing on the opposite side
+  return s;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+let envTarget = null;
+function rebuildEnvironment() {
+  const next = pmrem.fromScene(studio(), 0.02);
+  scene.environment = next.texture;
+  if (envTarget) envTarget.dispose();
+  envTarget = next;
+  const v = lightVec();
+  lightU.uLight.value.copy(v);
+  lightU.uDark.value.set(-v.x, -v.y, 0).normalize();
+  lightU.uShade.value = L.shade;
+}
+rebuildEnvironment();
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 6.0, 0);   // framed once for the whole page, so the camera never has to move
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.enableZoom = false;   // the wheel scrolls the page
+controls.minDistance = 18;
+controls.maxDistance = 90;
+controls.maxPolarAngle = Math.PI / 2 + 0.12;
+controls.autoRotateSpeed = 1.6;
+controls.autoRotate = true;
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+camera.position.set(0,14,58); controls.target.set(0,12,0);
+/* ---------- geometry helpers ---------- */
+function octagon(w, d, c) {
+  const x = w / 2, y = d / 2;
+  const s = new THREE.Shape();
+  s.moveTo(-x + c, -y);
+  s.lineTo( x - c, -y);
+  s.lineTo( x, -y + c);
+  s.lineTo( x,  y - c);
+  s.lineTo( x - c,  y);
+  s.lineTo(-x + c,  y);
+  s.lineTo(-x,  y - c);
+  s.lineTo(-x, -y + c);
+  s.closePath();
+  return s;
+}
+// Faceted block standing on y = 0, bevelled edges. Outer size is exactly w x h x d.
+function prism(w, d, c, h, bevel, segs = 5) {
+  const g = new THREE.ExtrudeGeometry(octagon(w - 2 * bevel, d - 2 * bevel, c), {
+    depth: h - 2 * bevel,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: segs,
+    curveSegments: 1,
+  });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, bevel, 0);
+  return g;
+}
+// Solid built from octagon cross-sections: [height, width, depth, corner cut]. Flat cut facets.
+function loft(sections) {
+  const rings = sections.map(([y, w, d, c]) => {
+    const x = w / 2, z = d / 2;
+    return [[-x + c, z], [x - c, z], [x, z - c], [x, -z + c], [x - c, -z], [-x + c, -z], [-x, -z + c], [-x, z - c]]
+      .map(([px, pz]) => [px, y, pz]);
+  });
+  const pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < 8; i++) {
+    const j = (i + 1) % 8, a = rings[k], b = rings[k + 1];
+    tri(a[i], a[j], b[j]); tri(a[i], b[j], b[i]);
+  }
+  const bot = rings[0], top = rings[rings.length - 1];
+  for (let i = 1; i < 7; i++) { tri(top[0], top[i], top[i + 1]); tri(bot[0], bot[i + 1], bot[i]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+function lathe(points, seg = 96) {
+  return new THREE.LatheGeometry(points.map(p => new THREE.Vector2(p[0], p[1])), seg);
+}
+
+/* ---------- materials ---------- */
+// Glass is two layers: a faint tint, plus a reflection-only layer that is ADDED on top
+// (black base colour + additive blending = only the studio lights reflecting, strongest at grazing edges).
+const tintMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffe9d6, transparent: true, opacity: 0.11,
+  roughness: 0, metalness: 0, depthWrite: false,
+});
+const reflMat = new THREE.MeshPhysicalMaterial({
+  color: 0x000000, transparent: true, blending: THREE.AdditiveBlending,
+  roughness: 0.0, metalness: 0, ior: 1.52, specularIntensity: 1,
+  envMapIntensity: 0.65, depthWrite: false, side: THREE.DoubleSide,
+});
+const baseTintMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffe6d0, transparent: true, opacity: 0.12,
+  roughness: 0, metalness: 0, depthWrite: false,
+});
+
+const liquidMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#a80a36'),
+  emissive: new THREE.Color('#24000a'),
+  transmission: 1, thickness: 2.0, ior: 1.33,
+  roughness: 0.02, metalness: 0,
+  attenuationColor: new THREE.Color('#5c0420'), attenuationDistance: 8,
+  envMapIntensity: 0.2, specularIntensity: 0.6,
+});
+
+// Light passing through the liquid: it glows where the path through it is short (side facets, near the
+// floor) and stays deep in the thick middle. The glow takes the liquid's own colour, so swatches still work.
+const customTint={value:0};
+liquidMat.onBeforeCompile = (sh) => {
+  sh.uniforms.customTint=customTint;
+  sh.fragmentShader='uniform float customTint;\n'+sh.fragmentShader;
+  sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position;');
+  sh.uniforms.uLight = lightU.uLight; sh.uniforms.uShade = lightU.uShade;
+  sh.fragmentShader = 'varying vec3 vP;\nuniform vec3 uLight; uniform float uShade;\n' + sh.fragmentShader;
+  sh.fragmentShader = sh.fragmentShader.replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>
+    clearcoatNormal = normalize(clearcoatNormal + vec3(0.14 * sin(vP.y * .9 + vP.x * 1.4), 0.03 * sin(vP.x * 2.0), 0.));`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+    float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
+    outgoingLight *= mix(0.55, 1.05, smoothstep(0.55, 0.95, facing));
+    outgoingLight *= mix(1.0, 0.8, (1.0 - smoothstep(-2.4, -0.9, vP.x)) * smoothstep(0.4, 2.4, vP.y));   // left side was reading pale pink: soft fade (a hard-edged box here left a dark patch)
+    float lam = dot(normalize(normal), normalize(uLight));
+    outgoingLight *= mix(1.0 - 0.6 * uShade, 1.0, smoothstep(-0.35, 0.8, lam));
+    float side = smoothstep(1.5, 2.55, abs(vP.x));                       // thin edges of the block
+    float low = 0.; // painted bottom glow removed
+    float mid = smoothstep(0.4, 2.2, vP.y) * (1.0 - smoothstep(3.0, 5.6, vP.y));
+    float lateral = abs(vP.x);
+    float bevel = 0.; // painted side glow, shadow strip and flare removed
+    float shadowBand = 0.;
+    float flare = 0.;
+    float heel = 0.;
+    vec3 selected = outgoingLight*.72 + diffuseColor.rgb*(.14+.28*low+.46*flare);
+    outgoingLight *= vec3(.65,.33,.52)*(1.-.64*shadowBand);
+    outgoingLight += vec3(.15,.004,.026)*(.32+low+.45*bevel)
+                   + vec3(.85,.073,.115)*flare + vec3(.18,.013,.035)*heel;
+    outgoingLight=mix(outgoingLight,selected*(1.-.45*shadowBand),customTint);
+    outgoingLight += clearcoatSpecularIndirect * 1.6;   // the droplet's shine, added after the liquid's own shading
+    #include <opaque_fragment>`);
+};
+const meniscusMat = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false,
+  uniforms:{phase:{value:0},impact:{value:0},tint:{value:liquidMat.color}},
+  vertexShader:`
+    uniform float phase,impact;
+    varying vec2 point;
+    varying float swell;
+    void main(){
+      point=position.xy;
+      vec2 q=point+vec2(.035*sin(phase),.018*cos(phase*1.4));
+      float r=length(q);
+      float wave=sin(8.*r-phase+.6*sin(3.*q.x+phase*.4));
+      swell=impact*(.082*wave*exp(-1.6*r)-.095*exp(-26.*r*r));
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(point,swell,1.);
+    }`,
+  fragmentShader:`
+    uniform vec3 tint;
+    varying vec2 point;
+    varying float swell;
+    void main(){
+      float slope=dFdx(swell)/max(.0001,length(dFdx(point)));
+      float light=clamp(.55+.7*slope+2.*swell,.16,1.05);
+      vec3 ruby=tint*light;
+      gl_FragColor=vec4(ruby,.92);
+      #include <colorspace_fragment>
+    }`
+});
+
+const metalMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#ffc363'), metalness: 1, roughness: 0.145,
+  clearcoat: 0.22, clearcoatRoughness: 0.11, envMapIntensity: 1.35,
+});
+const goldStudio=studio();
+for(const [angle,width,intensity] of [[-52,37,4.2],[48,31,3.1],[128,10,5],[-147,15,3.6]]){
+  const a=THREE.MathUtils.degToRad(angle);
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,76),
+    new THREE.MeshBasicMaterial({color:new THREE.Color(intensity,intensity*.97,intensity*.9)}));
+  panel.position.set(34*Math.sin(a),4,34*Math.cos(a));
+  panel.lookAt(0,4,0);
+  goldStudio.add(panel);
+}
+metalMat.envMap=pmrem.fromScene(goldStudio,.025).texture;
+goldStudio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+
+const tubeMat = new THREE.MeshPhysicalMaterial({
+  color: new THREE.Color('#ffc6d0'), roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4,
+  emissive: new THREE.Color('#7a3a48'), emissiveIntensity: 0.35,
+});
+
+
+// Dark layer for the glass: real glass doesn't only add highlights, it also darkens where it bends light
+// away (facet edges, silhouettes, the heavy bottom rim). Alpha grows toward grazing angles.
+function edgeShadow({ color, power = 2, strength = 0.5, bottom = 0, clipBelow = -1, k = 0.6 }) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color(color) }, uPower: { value: power },
+      uStrength: { value: strength }, uBottom: { value: bottom }, uClip: { value: clipBelow },
+      uSide: lightU.uShade, uDark: lightU.uDark, uK: { value: k },   // overall glass-shadow strength
+    },
+    vertexShader: `
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal); vV = -mv.xyz; vY = position.y;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor, uDark; uniform float uPower, uStrength, uBottom, uClip, uSide, uK;
+      varying vec3 vN; varying vec3 vV; varying float vY;
+      void main() {
+        if (vY < uClip) discard;
+        vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+        float f = 1.0 - abs(dot(n, normalize(vV)));
+        float dark = smoothstep(-0.7, 0.5, dot(n, uDark));   // 0 = lit side (top left), 1 = shadow side (bottom right)
+        float a = uStrength * pow(f, uPower) * mix(0.3, 1.0, dark);
+        a += uBottom * (1.0 - smoothstep(0.0, 0.5, vY));
+        vec3 r = reflect(-normalize(vV),n);
+        // Dark studio cards beside the softboxes, viewed through the reflected ray.
+        float az = atan(r.x-vV.x*.065,r.z);
+        float card = exp(-pow(abs(az-1.73)*5.8,2.))
+                   + .68*exp(-pow(abs(az+1.48)*6.5,2.));
+        float flag = smoothstep(.45,.99,abs(r.x))*(1.-.55*smoothstep(.1,.8,abs(r.y)));
+        a += uSide*(.08+.38*flag)*dark;
+        a += .61*card*(1.-smoothstep(.25,.9,abs(r.y)))+.20*f*f;
+        gl_FragColor = vec4(mix(uColor,vec3(.105,.058,.054),.74), min(.43,a*uK)*(gl_FrontFacing ? 1. : .46));
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+}
+
+// Limit how bright a reflection layer can get, so a flat facet facing a soft box can't wash out the liquid
+function capReflection(mat, max) {
+  mat.side = THREE.FrontSide;
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+      `outgoingLight = min(outgoingLight, vec3(${max.toFixed(3)}));\n#include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => 'cap-reflection-' + max;
+}
+
+/* ---------- the bottle ---------- */
+const bottle = new THREE.Group();
+scene.add(bottle);
+
+// Proportions measured from the reference photo (width = 6 units)
+const W = 6.0, D = 3.4, CUT = 0.85, H = 8.2, BEV = 0.42;
+const BASE_H = 1.7, WALL = 0.55;
+const bodyGeo = loft([
+  [0.00, 5.10, 2.5, 0.70], [0.42, 6.00, 3.4, 0.85], [7.45, 6.00, 3.4, 0.85],
+  [7.92, 5.55, 3.0, 0.80], [H,    4.60, 2.4, 0.65],
+]);   // 1 bevel segment = flat cut facets, like gem-cut glass
+
+// Outer glass shell: tint + reflections + facet edge lines
+const bodyTint = new THREE.Mesh(bodyGeo, tintMat);       bodyTint.renderOrder = 3;
+const bodyReflMat = reflMat.clone();
+bodyReflMat.envMapIntensity = 0.45;
+bodyReflMat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -BASE_H)];   // keep only the glass above the base
+capReflection(bodyReflMat, 0.05);
+const bodyRefl = new THREE.Mesh(bodyGeo, bodyReflMat);       bodyRefl.renderOrder = 5;
+bottle.add(bodyTint, bodyRefl);
+const edges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(bodyGeo, 25),
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 })
+);
+edges.renderOrder = 6;
+bottle.add(edges);
+
+// Thick solid glass base: about a third of the body height in the photo
+// Thick base: clear glass with a faint warm body colour (no painted detail)
+const baseGlassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd9bdb3, transparent: true, opacity: 0.24, roughness: 0.02, metalness: 0,
+  depthWrite: false, side: THREE.DoubleSide,
+});
+const baseClip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), BASE_H)];
+baseGlassMat.clippingPlanes = baseClip;
+const base = new THREE.Mesh(bodyGeo, baseGlassMat);
+
+const baseReflMat = reflMat.clone(); baseReflMat.envMapIntensity = 0.6; baseReflMat.clippingPlanes = baseClip;
+const baseRefl = new THREE.Mesh(base.geometry, baseReflMat); baseRefl.renderOrder = 5;
+// Refracting base: each pixel's ray bends into the glass block, bounces between its flat faces
+// and leaves again. The block is convex, so the exit point is found directly from its face planes.
+const planes = [];
+{
+  const side = (w, d, c) => [[1,0,w/2],[-1,0,w/2],[0,1,d/2],[0,-1,d/2],
+    ...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b]) => [a*Math.SQRT1_2, b*Math.SQRT1_2, (w/2+d/2-c)*Math.SQRT1_2])];
+  const lo = side(5.56, 2.96, 1.02), hi = side(6.00, 3.4, 1.18);
+  hi.forEach(([x, z, o]) => planes.push(new THREE.Vector4(x, 0, z, o)));
+  hi.forEach(([x, z, o], i) => {                       // bottom chamfers
+    const run = o - lo[i][2], n = new THREE.Vector3(x * 0.42, -run, z * 0.42).normalize();
+    planes.push(new THREE.Vector4(n.x, n.y, n.z, n.dot(new THREE.Vector3(x * o, 0.42, z * o))));
+  });
+  planes.push(new THREE.Vector4(0, -1, 0, 0), new THREE.Vector4(0, 1, 0, BASE_H));
+}
+const refractMat = new THREE.ShaderMaterial({
+  uniforms: { uP: { value: planes }, uLiquid: { value: liquidMat.color } },
+  vertexShader: `
+    varying vec3 vPos, vCam, vN;
+    void main() {
+      vPos = position; vN = normal;
+      vCam = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    #define N ${planes.length}
+    uniform vec4 uP[N]; uniform vec3 uLiquid;
+    varying vec3 vPos, vCam, vN;
+    // What a ray sees once it leaves the glass: the cream studio, with soft boxes and darker gaps.
+    vec3 room(vec3 d) {
+      float az = atan(d.x, d.z);
+      vec3 c = mix(vec3(0.45, 0.30, 0.25), vec3(0.86, 0.76, 0.69), smoothstep(-0.7, 0.1, d.y));
+      c = mix(c, vec3(1.05, 1.02, 1.0), smoothstep(0.55, 0.9, sin(az * 3.0 + 1.2)) * smoothstep(-0.75, -0.2, d.y));
+      c *= 1.0 - 0.45 * smoothstep(0.6, 0.95, sin(az * 5.0 - 0.7));
+      return c;
+    }
+    vec3 trace(vec3 o, vec3 d, float ior) {
+      float tint = 0.0;
+      for (int b = 0; b < 5; b++) {
+        float best = 1e5; vec3 n = vec3(0.0, 1.0, 0.0); int face = 0;
+        for (int i = 0; i < N; i++) {
+          float den = dot(uP[i].xyz, d);
+          if (den > 1e-4) {
+            float t = (uP[i].w - dot(uP[i].xyz, o)) / den;
+            if (t < best) { best = t; n = uP[i].xyz; face = i; }
+          }
+        }
+        o += d * max(best, 0.0);
+        // the top face of the base touches the liquid: the ray picks up its colour
+        if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);
+        vec3 out_ = refract(d, -n, ior);
+        if (dot(out_, out_) > 0.0) return room(out_) * mix(vec3(1.0), uLiquid + 0.45, tint);
+        d = reflect(d, n);                    // trapped: total internal reflection
+        tint = min(tint + 0.12, 0.4);
+      }
+      return room(d) * 0.7;
+    }
+    void main() {
+      vec3 v = normalize(vPos - vCam), n = normalize(vN);
+      float f = 0.04 + 0.96 * pow(1.0 - clamp(-dot(v, n), 0.0, 1.0), 5.0);
+      vec3 c;                                   // slightly different bend per colour (dispersion)
+      for (int k = 0; k < 3; k++) {
+        float ior = 1.50 + 0.004 * float(k);
+        c[k] = trace(vPos, refract(v, n, 1.0 / ior), ior)[k];
+      }
+      // Light reflected off the curved underside of the perfume reservoir.
+      float h=vPos.y;
+      float lateral=dot(vPos.xz,normalize(vec2(vCam.z,-vCam.x)));
+      float arc=h-.014*lateral*lateral;
+      float wine=1.-smoothstep(.14,.62,uLiquid.g);
+      float bounce=exp(-pow(abs(arc-1.68)*10.,2.));
+      c=mix(c,uLiquid*.58,.59*wine*bounce);
+      c*=.77+.23*smoothstep(.04,.42,h);
+      gl_FragColor = vec4(mix(c, room(reflect(v, n)) * 1.15, f), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+const refractGeo = loft([[0.00, 5.10, 2.5, 0.70], [0.42, 6.00, 3.4, 0.85], [BASE_H, 6.00, 3.4, 0.85]]);
+bottle.add(new THREE.Mesh(refractGeo, refractMat));
+
+// Inner cavity wall (gives real wall thickness) – the liquid sits inside it
+const CAV = { w: W - 2 * WALL, d: D - 2 * WALL, c: CUT - 0.35, h: H - BASE_H - 0.3, bev: 0.3 };
+const cavReflMat = reflMat.clone(); cavReflMat.envMapIntensity = 0.18;
+capReflection(cavReflMat, 0.035);
+// Inside of the glass: the walls turn into the floor through a rounded curve (radius R).
+const inner = (grow, top) => {
+  const R = 0.9, rows = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14 * Math.PI / 2, inset = R * (1 - Math.sin(t));
+    rows.push([R * (1 - Math.cos(t)), 5.16 - 2 * inset + grow, 2.24 - 2 * inset * 0.5 + grow, 0.55 - inset * 0.2]);
+  }
+  rows.push([top - 0.35, 5.32 + grow, 2.3 + grow, 0.55], [top, 4.80 + grow, 1.9 + grow, 0.45]);
+  return toCreasedNormals(loft(rows), Math.PI / 7);   // smooth along the curve, facet edges stay sharp
+};
+const cavity = new THREE.Mesh(inner(0.1, CAV.h), cavReflMat);
+cavity.position.y = BASE_H; cavity.renderOrder = 5;
+bottle.add(cavity);
+
+// Gloss on the inner curve: a real reflection. Low strip lights that only this surface sees;
+// they sit below the horizon, so only the downward-turning curve can mirror them.
+const glossRoom = new THREE.Scene();
+// Segments all the way round, so the corners of the curve catch light too; brightest on the key (left) side.
+for (let azDeg = -180; azDeg < 180; azDeg += 15) {
+  const az = THREE.MathUtils.degToRad(azDeg), R = 40;
+  const k = 1.2 + 3.0 * Math.max(0, Math.cos(az + 0.9)) ** 2;
+  [[-38, 0.35], [-47, 1], [-58, 0.35]].forEach(([elDeg, f]) => {
+    const el = THREE.MathUtils.degToRad(elDeg);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(R * Math.cos(el) * 0.27, 7),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.9, 0.84).multiplyScalar(k * f), side: THREE.DoubleSide }));
+    m.position.set(R * Math.sin(az) * Math.cos(el), R * Math.sin(el), R * Math.cos(az) * Math.cos(el));
+    m.lookAt(0, 0, 0); glossRoom.add(m);
+  });
+}
+const glossMat = reflMat.clone();
+glossMat.side = THREE.FrontSide;
+glossMat.envMap = pmrem.fromScene(glossRoom, 0.02).texture;
+glossMat.envMapIntensity = 2.0;
+glossMat.roughness = 0.16;
+const gloss = new THREE.Mesh(inner(0.05, CAV.h), glossMat);
+gloss.position.y = BASE_H + 0.02; gloss.renderOrder = 7;
+bottle.add(gloss);
+
+// Liquid fills almost to the shoulder
+const LIQ = { w: CAV.w - 0.12, d: CAV.d - 0.12, c: CAV.c - 0.08, h: CAV.h - 0.25, bev: 0.26 };
+const liquid = new THREE.Mesh(inner(0, LIQ.h), liquidMat);
+liquid.position.y = BASE_H + 0.06;
+bottle.add(liquid);
+const surfaceGrid=new THREE.PlaneGeometry(5.26,2.28,96,40);
+const xy=surfaceGrid.attributes.position;
+for(let i=0;i<xy.count;i++){
+  xy.setX(i,xy.getX(i)*(1-Math.max(0,Math.abs(xy.getY(i))-.15)/2.63));
+}
+const surf = new THREE.Mesh(surfaceGrid, meniscusMat);
+surf.rotation.x = -Math.PI / 2; surf.position.y = BASE_H + 0.06 + LIQ.h + 0.005; surf.renderOrder = 5;
+bottle.add(surf);
+
+// Head = collar + pump + nozzle + dip tube, one movable part
+const head = new THREE.Group();
+bottle.add(head);
+
+let capMesh, storyCap;
+const neck = new THREE.Group();
+bottle.add(neck);
+// Neck: open glass mouth on top of the body. The collar covers it while the head is on; it shows when the head is off.
+{
+  const neckGeo = lathe([[0.42, -0.05], [0.60, -0.05], [0.60, 0.50], [0.64, 0.54], [0.64, 0.62], [0.60, 0.66], [0.60, 0.90], [0.42, 0.90], [0.42, -0.05]]);
+  const neckTint = new THREE.Mesh(neckGeo, new THREE.MeshPhysicalMaterial({ color: 0xffe9d6, transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }));
+  neckTint.position.y = H; neckTint.renderOrder = 4;
+  const neckRefl = new THREE.Mesh(neckGeo, reflMat.clone()); neckRefl.position.y = H; neckRefl.renderOrder = 5;
+  const mouth = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.42, 48), new THREE.MeshBasicMaterial({ color: 0x2a0710 }));   // dark opening
+  mouth.rotation.x = -Math.PI / 2; mouth.position.y = H + 0.3;
+  neck.add(neckTint, neckRefl, mouth);
+}
+
+// Thin dip tube from the pump to the bottom, visible from every side
+const yTop = H + 1.7, yBot = BASE_H + 0.35;
+const tubeCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3( 0.00, yTop, 0.00),
+  new THREE.Vector3( 0.00, H - 0.3, 0.00),
+  new THREE.Vector3(-0.10, yBot + (H - yBot) * 0.6, 0.03),
+  new THREE.Vector3(-0.30, yBot + (H - yBot) * 0.3, 0.10),
+  new THREE.Vector3(-0.55, yBot, 0.20),
+]);
+const tube = new THREE.Mesh(new THREE.TubeGeometry(tubeCurve, 96, 0.06, 12, false), tubeMat);
+head.add(tube);
+// Keep the flexible tube straight through the narrow mouth until it is inside.
+const straightTube = tube.geometry.attributes.position.clone();
+for(let i=0;i<straightTube.count;i++){
+  const center=tubeCurve.getPointAt(Math.floor(i/13)/96);
+  straightTube.setX(i,straightTube.getX(i)-center.x);
+  straightTube.setZ(i,straightTube.getZ(i)-center.z);
+}
+tube.geometry.morphAttributes.position=[straightTube];
+tube.updateMorphTargets();
+
+// Gold collar (a plain turned ring with chamfers, as in the photo)
+const collar = new THREE.Mesh(lathe([
+  [0,0],[.87,0],[.935,.035],[.955,.08],[.955,.29],[.945,.315],
+  [.91,.33],[.91,.35],[.95,.37],[.96,.4],[.96,1.21],[.95,1.25],[.9,1.3],[0,1.3],
+]), metalMat);
+collar.position.y = H;
+head.add(collar);
+// Gold pump / actuator
+const pump = new THREE.Mesh(lathe([
+  [0.0, 0.0], [0.48, 0.0], [0.48, 1.18], [0.44, 1.25], [0.0, 1.25],
+]), metalMat);
+pump.position.y = H + 1.3;
+head.add(pump);
+// Spray hole (light, as in the photo)
+const nozzle = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.11, 0.1, 24),
+  new THREE.MeshStandardMaterial({ color: 0xece6dc, roughness: 0.4 })
+);
+nozzle.rotation.x = Math.PI / 2;
+nozzle.position.set(0, H + 1.3 + 0.88, 0.47);
+head.add(nozzle);
+
+// Clear over-cap: a thick glass block floating above the collar
+const CAP = { w: 3.9, d: 3.4, c: 0.95, h: 1.85, bev: 0.3 };
+const capY = H + 1.18;
+const capGeo = prism(CAP.w, CAP.d, CAP.c, CAP.h, CAP.bev, 1);
+const capTint = new THREE.Mesh(capGeo, tintMat);   capTint.position.y = capY; capTint.renderOrder = 3;
+const capReflMat = reflMat.clone(); capReflMat.envMapIntensity = 1.8;
+const capRefl = new THREE.Mesh(capGeo, capReflMat);   capRefl.position.y = capY; capRefl.renderOrder = 5;
+const capInner = new THREE.Mesh(prism(1.7, 1.7, 0.4, 1.3, 0.12, 1), capReflMat);
+capInner.position.y = capY; capInner.renderOrder = 5;
+const capEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(capGeo, 25),
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })
+);
+capEdges.position.y = capY; capEdges.renderOrder = 6;
+// Refracting cap: same ray tracing as the base. The gold pump and collar are traced too, so the glass
+// bends and repeats them.
+{
+  const x = CAP.w / 2, z = CAP.d / 2, b = CAP.bev, h = CAP.h, q = Math.SQRT1_2;
+  const sides = [[1,0,x],[-1,0,x],[0,1,z],[0,-1,z],
+    ...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,c]) => [a*q, c*q, (x+z-CAP.c)*q])];
+  const cp = sides.map(([nx, nz, o]) => new THREE.Vector4(nx, 0, nz, o));
+  sides.forEach(([nx, nz, o]) => {                      // top and bottom bevels
+    cp.push(new THREE.Vector4(nx*q,  q, nz*q, (o - b + h) * q));
+    cp.push(new THREE.Vector4(nx*q, -q, nz*q, (o - b) * q));
+  });
+  cp.push(new THREE.Vector4(0, -1, 0, 0), new THREE.Vector4(0, 1, 0, h));
+  const geo = loft([[0, CAP.w - 2*b, CAP.d - 2*b, CAP.c - 0.6*b], [b, CAP.w, CAP.d, CAP.c],
+    [h - b, CAP.w, CAP.d, CAP.c], [h, CAP.w - 2*b, CAP.d - 2*b, CAP.c - 0.6*b]]);
+
+  const gold = `
+    uniform vec3 uGold, uAway;   // uAway: how far the cap has moved from the bottle
+    // distance to an upright cylinder (radius r, from y0 to y1), or -1
+    float cyl(vec3 o, vec3 d, float r, float y0, float y1) {
+      float a = dot(d.xz, d.xz), bb = dot(o.xz, d.xz), c = dot(o.xz, o.xz) - r*r, k = bb*bb - a*c;
+      if (k < 0.0 || a < 1e-5) return -1.0;
+      float t = (-bb - sqrt(k)) / a, y = o.y + d.y * t;
+      return (t > 0.0 && y > y0 && y < y1) ? t : -1.0;
+    }
+    float metal(vec3 o, vec3 d, out vec3 col) {
+      o += uAway;
+      float t = cyl(o, d, 0.50, 0.12, 1.30), u = cyl(o, d, 0.96, -1.18, 0.12);
+      if (u > 0.0 && (t < 0.0 || u < t)) t = u;
+      if (t < 0.0) return -1.0;
+      vec3 p = o + d * t, n = normalize(vec3(p.x, 0.0, p.z));
+      float az = atan(reflect(d, n).x, reflect(d, n).z);
+      float softbox = exp(-pow(abs(abs(az)-.88)*1.85,4.));
+      col = uGold*(.085+1.4*softbox+.49*pow(abs(sin(az*2.)),6.));
+      if (p.z > 0.0 && length(p.xy - vec2(0.0, 0.98)) < 0.09) col = vec3(0.82, 0.8, 0.74);
+      return t;
+    }
+    vec3 room(vec3 d) {`;
+  const fs = refractMat.fragmentShader
+    .replace(`#define N ${planes.length}`, `#define N ${cp.length}`)
+    .replace('vec3 room(vec3 d) {', gold)
+    .replace('vec3 c = mix(vec3(0.45, 0.30, 0.25), vec3(0.86, 0.76, 0.69)', 'vec3 c = mix(vec3(0.62, 0.52, 0.46), vec3(0.90, 0.83, 0.78)')
+    .replace('o += d * max(best, 0.0);', 'vec3 g; float tg = metal(o, d, g);\n        if (tg > 0.0 && tg < best) return b == 0 ? g : mix(room(d), g, 0.25);\n        o += d * max(best, 0.0);')
+    .replace('// the top face of the base touches the liquid: the ray picks up its colour', '')
+    .replace('if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);', '')
+    .replace('if (dot(out_, out_) > 0.0) return room(out_) * mix(vec3(1.0), uLiquid + 0.45, tint);',
+             'if (dot(out_, out_) > 0.0) { vec3 g2; return metal(o + out_ * 0.01, out_, g2) > 0.0 ? mix(room(out_), g2, b == 0 ? 1.0 : 0.25) : room(out_); }')
+    // the painted light bands belong to the base's reservoir, not the cap
+    .replace(/\/\/ Light reflected off the curved underside[\s\S]*?(?=gl_FragColor)/, '');
+  const capMat = new THREE.ShaderMaterial({
+    uniforms: { uP: { value: cp }, uLiquid: { value: liquidMat.color }, uGold: { value: metalMat.color }, uAway: { value: new THREE.Vector3() } },
+    vertexShader: refractMat.vertexShader.replace('position, 1.0);\n    }', 'position, 1.0);\n    }'),
+    fragmentShader: fs,
+  });
+  // normals and positions are in the cap's own space, which starts at capY
+  const glass = new THREE.Mesh(geo, capMat);
+  glass.position.y = capY;
+  bottle.add(glass);
+  capMesh = glass;
+  storyCap = glass.clone();
+  storyCap.material = glass.material.clone();
+  storyCap.material.uniforms.uAway.value = new THREE.Vector3(0,100,0);
+  scene.add(storyCap);
+}
+// Base only (the cap already copied the shader above): deeper facets.
+refractMat.fragmentShader = refractMat.fragmentShader
+  .replace('vec3(.62,.45,.42)', 'vec3(.55,.36,.35)').replace('c*=1.-.3*', 'c*=1.-.15*')
+  .replace('*.25*exp', '*.55*exp');
+
+// Side walls: the same ray-traced glass as the base, wherever the view passes through solid glass only.
+// Where the refracted ray reaches the cavity the pixel is dropped, so liquid and dip tube show as before.
+{
+  const q = Math.SQRT1_2;
+  const sides = (w, d, c) => [[1,0,w/2],[-1,0,w/2],[0,1,d/2],[0,-1,d/2],
+    ...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b]) => [a*q, b*q, (w/2+d/2-c)*q])];
+  const rings = [[BASE_H, 6.00, 3.4, 0.85], [7.45, 6.00, 3.4, 0.85], [7.92, 5.55, 3.0, 0.80], [H, 4.60, 2.4, 0.65]];
+  const out = sides(6.00, 3.4, 0.85).map(([x, z, o]) => new THREE.Vector4(x, 0, z, o));
+  for (let k = 1; k < 3; k++) {                        // shoulder chamfers
+    const lo = sides(...rings[k].slice(1)), hi = sides(...rings[k+1].slice(1)), y = rings[k][0], rise = rings[k+1][0] - y;
+    lo.forEach(([x, z, o], i) => {
+      const n = new THREE.Vector3(x * rise, o - hi[i][2], z * rise).normalize();
+      out.push(new THREE.Vector4(n.x, n.y, n.z, n.dot(new THREE.Vector3(x * o, y, z * o))));
+    });
+  }
+  out.push(new THREE.Vector4(0, -1, 0, -BASE_H), new THREE.Vector4(0, 1, 0, H));
+  // shortcut: the cavity is a straight prism here; its rounded floor is ignored
+  const hollow = [...sides(5.36, 2.3, 0.55).map(([x, z, o]) => new THREE.Vector4(x, 0, z, o)),
+    new THREE.Vector4(0, -1, 0, -(BASE_H + .1)), new THREE.Vector4(0, 1, 0, BASE_H + CAV.h)];
+  const fs = refractMat.fragmentShader
+    .replace(`#define N ${planes.length}`, `#define N ${out.length}\n    uniform vec4 uHollow[${hollow.length}];
+    bool hitsCavity(vec3 o, vec3 d) {
+      float near = 0.0, far = 1e5;
+      for (int i = 0; i < ${hollow.length}; i++) {
+        float den = dot(uHollow[i].xyz, d), dist = uHollow[i].w - dot(uHollow[i].xyz, o);
+        if (abs(den) < 1e-5) { if (dist < 0.0) return false; }
+        else if (den > 0.0) far = min(far, dist / den);
+        else near = max(near, dist / den);
+      }
+      return near < far;
+    }`)
+    .replace('if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);', '')
+    .replace('vec3 c;', 'if (hitsCavity(vPos, refract(v, n, 1.0 / 1.5))) discard;\n      vec3 c;')
+    .replace(/\/\/ Light reflected off the curved underside[\s\S]*?(?=gl_FragColor)/, '');
+  bottle.add(new THREE.Mesh(loft(rings), new THREE.ShaderMaterial({
+    uniforms: { uP: { value: out }, uHollow: { value: hollow }, uLiquid: refractMat.uniforms.uLiquid },
+    vertexShader: refractMat.vertexShader, fragmentShader: fs,
+  })));
+}
+// Shadow layers (rendered between the tint and the bright reflections)
+{
+  const mk = (geo, mat, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.renderOrder = 4; bottle.add(m); return m; };
+  // outer shell above the base: thin dark lines along facets and silhouette
+  mk(bodyGeo, edgeShadow({ color: 0x3a2116, power: 3.0, strength: 0.5, clipBelow: BASE_H }));
+  // inner cavity wall: glass casts a deep wine-coloured shadow onto the liquid near its walls
+  mk(cavity.geometry, edgeShadow({ color: 0x4a0818, power: 2.0, strength: 0.5 }), BASE_H);
+
+}
+
+
+// The original AURA wordmark is stamped directly onto the glass.
+const labelCanvas = document.createElement('canvas');
+labelCanvas.width = 1024; labelCanvas.height = 544;
+const labelTex = new THREE.CanvasTexture(labelCanvas);
+labelTex.colorSpace = THREE.SRGBColorSpace;
+labelTex.anisotropy = 8;
+function drawLabel(text) {
+  const w = labelCanvas.width, h = labelCanvas.height;
+  const c = labelCanvas.getContext('2d');
+  c.clearRect(0, 0, w, h);
+  const t = (text || ' ').toUpperCase();
+  const size = t.length > 6 ? 140 : 190;
+  c.font = `700 ${size}px "Optima","Futura","Avenir Next","Trebuchet MS",sans-serif`;
+  c.textBaseline = 'middle'; c.fillStyle = '#e5c48a';
+  const gap = size * 0.2;
+  const chars = [...t];
+  const ws = chars.map(ch => c.measureText(ch).width);
+  const total = ws.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
+  let x = (w - total) / 2;
+  chars.forEach((ch, i) => { c.fillText(ch, x, h / 2 + 8); x += ws[i] + gap; });
+  labelTex.needsUpdate = true;
+}
+drawLabel('AURA');
+const labelGeo = new THREE.PlaneGeometry(2.4, 1.275, 32, 1);
+const labelPositions = labelGeo.attributes.position;
+for (let i = 0; i < labelPositions.count; i++) {
+  const x = labelPositions.getX(i);
+  labelPositions.setZ(i, -0.025 * x * x);
+}
+labelGeo.computeVertexNormals();
+const label = new THREE.Mesh(
+  labelGeo,
+  new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, side: THREE.DoubleSide, depthTest: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })
+);
+label.position.set(0, 5.24, D / 2 + 0.05);
+label.renderOrder = 4; // Show the reverse through the liquid, beneath glass reflections.
+bottle.add(label);
+// Soft contact shadow
+const shadowCanvas = document.createElement('canvas');
+shadowCanvas.width = shadowCanvas.height = 256;
+{
+  const c = shadowCanvas.getContext('2d');
+  const g = c.createRadialGradient(128, 128, 10, 128, 128, 128);
+  g.addColorStop(0, 'rgba(60,20,28,0.46)');
+  g.addColorStop(0.55, 'rgba(60,20,28,0.16)');
+  g.addColorStop(1, 'rgba(60,20,28,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+}
+const shadow = new THREE.Mesh(
+  new THREE.CircleGeometry(8.5, 64),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+);
+shadow.rotation.x = -Math.PI / 2;
+shadow.position.y = -0.01;
+scene.add(shadow);
+
+// Keep reflected studio light additive without obscuring the page behind the glass.
+for (const material of [bodyReflMat,cavReflMat,glossMat]) {
+  material.blending = THREE.CustomBlending;
+  material.blendSrc = THREE.SrcAlphaFactor;
+  material.blendDst = THREE.OneFactor;
+  material.blendSrcAlpha = THREE.ZeroFactor;
+  material.blendDstAlpha = THREE.OneFactor;
+}
+const clearBase = new THREE.Color(0xf5dcd2);
+refractMat.uniforms.uLiquid.value = liquidMat.color.clone();
+const level = new THREE.Plane(new THREE.Vector3(0,-1,0), H);
+liquidMat.clippingPlanes = [level];
+  // Free liquid: when the liquid leaves the bottle it relaxes from the bottle's inner shape into a wobbling droplet
+  // A single welded surface from the crown to the leading drop.
+  const sphere = new THREE.SphereGeometry(1, 56, 144);
+  sphere.deleteAttribute('normal');
+  sphere.deleteAttribute('uv');
+  const blobGeo = mergeVertices(sphere);
+  sphere.dispose();
+  const positions = blobGeo.attributes.position;
+  positions.setUsage(THREE.DynamicDrawUsage);
+  const dirs = positions.array.slice();
+  // glossy ruby gel: light passes through and glows, a hard clear coat on top, a soft pink rim
+  const blob = new THREE.Mesh(blobGeo, new THREE.MeshPhysicalMaterial({
+    color: liquidMat.color, roughness: 0.02, metalness: 0, transmission: 1, thickness: 4.5, ior: 1.45,
+    attenuationColor: new THREE.Color('#9a0a2c'), attenuationDistance: 5,
+    clearcoat: 1, clearcoatRoughness: 0.0, specularIntensity: 1, envMapIntensity: 1.4,
+    sheen: 1, sheenColor: new THREE.Color('#ffd6ff'), sheenRoughness: 0.2,
+    emissive: new THREE.Color('#b00a2c'), emissiveIntensity: 0.15,
+  }));
+  // glass-like reflections only the droplet sees: curved light ribbons, so the highlights swirl with the waves
+  const dropRoom = new THREE.Scene(); dropRoom.background = new THREE.Color('#1a0508');
+  [[-50, 35, 14, 1.1, 3.6, 7], [55, 15, 11, .7, 2.6, 4], [-95, -5, 16, .5, 2.2, 5], [115, 40, 9, .9, 3.0, 4], [10, -45, 15, .6, 3.4, 2.5], [170, 0, 13, 1.0, 4.0, 3], [20, 65, 8, 1.6, 5.0, 3]].forEach(([azDeg, elDeg, rad, tube, arc, k], i) => {
+    const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg), R = 40;
+    const m = new THREE.Mesh(new THREE.TorusGeometry(rad, tube * 2.4, 8, 64, arc),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1, i % 2 ? .3 : .9, i % 2 ? .36 : .91).multiplyScalar(k) }));
+    m.position.set(R * Math.sin(az) * Math.cos(el), R * Math.sin(el), R * Math.cos(az) * Math.cos(el));
+    m.lookAt(0, 0, 0); m.rotateZ(i * 1.3); dropRoom.add(m);
+  });
+  blob.material.envMap = pmrem.fromScene(dropRoom, 0).texture;
+  blob.material.envMapIntensity = 2.2;
+  // the bottled liquid reflects the same light ribbons as the droplet
+  liquidMat.envMap = blob.material.envMap;
+  liquidMat.envMapIntensity = 1.4;
+  liquidMat.clearcoat = 1; liquidMat.clearcoatRoughness = 0.08;
+  blob.material.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vP = position;');
+    sh.fragmentShader = 'varying vec3 vP;\n' + sh.fragmentShader;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    normal = normalize(normal + 0.22 * vec3(sin(vP.y * 3.0 + vP.x * 1.5), sin(vP.x * 2.5 - vP.z * 2.0), sin(vP.z * 3.5 + vP.y * 2.0)));   // rippled surface`).replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>
+    #ifdef USE_CLEARCOAT
+    clearcoatNormal = normal;
+    #endif`).replace('#include <opaque_fragment>', `    { float lam = dot(normalize(normal), normalize(vec3(-0.45, 0.65, 0.6))); outgoingLight *= max(0.5, 1.0 - 0.6 * (1.0 - smoothstep(-0.2, 0.6, lam))); }   // shadow side of every wave
+    { float rim = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))); outgoingLight += vec3(1.0, 0.02, 0.07) * pow(rim, 2.5) * 0.45 + vec3(1.0, 0.6, 0.66) * smoothstep(0.035, 0.0, abs(rim - 0.62)) * 0.3; }   // red edge glow and a thin inner light line, like blown glass
+    { vec3 q = vP * 5.0; vec3 id = floor(q); vec3 f = fract(q) - 0.5; float h = fract(sin(dot(id, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      if (h > 0.8) { vec3 o = (vec3(fract(h * 7.3), fract(h * 13.1), fract(h * 3.7)) - 0.5) * 0.4; float d = length(f - o); float r = 0.07 + 0.12 * fract(h * 5.0);
+        outgoingLight += vec3(1.0, 0.85, 0.9) * (smoothstep(r, r - 0.03, d) - smoothstep(r - 0.03, r - 0.08, d)) * 0.7 + vec3(1.0) * smoothstep(r * 0.3, 0.0, length(f - o - vec3(-0.03, 0.03, 0.0))) * 0.5; } }   // tiny air bubbles
+    #include <opaque_fragment>`); };
+  blob.renderOrder = 8; scene.add(blob);
+  blob.frustumCulled = false;
+  const {smoothstep, lerp} = THREE.MathUtils;
+  const thin = new THREE.BufferAttribute(new Float32Array(positions.count),1);
+  blobGeo.setAttribute('thin',thin);
+  const phaseUniform = {value:0};
+  const shape = blob.material.onBeforeCompile;
+  blob.material.onBeforeCompile = sh => {
+    shape(sh);
+    sh.uniforms.phase = phaseUniform;
+    sh.vertexShader = 'attribute float thin; varying float jet;\n'+sh.vertexShader.replace('vP = position;', 'vP = position; jet = thin;');
+    sh.fragmentShader = 'uniform float phase; varying float jet;\n'+sh.fragmentShader
+      .replace('0.22 * vec3','mix(.135,.012,jet) * vec3')
+      .replace('#include <transmission_fragment>', `
+        material.thickness *= mix(1.,.065,jet);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.89,.24,.31),jet*.74);
+        #include <transmission_fragment>`)
+      .replace('#include <opaque_fragment>', `
+        float stripe = pow(max(0.,dot(normal,normalize(vec3(-.53,.03,.85)))),32.);
+        outgoingLight += jet*vec3(1.,.79,.71)*stripe*(.55+.14*sin(phase*4.+vP.y*3.));
+        #include <opaque_fragment>`);
+  };
+  // Precompute each ring's position along the free surface.
+  const rings = Array.from({length:positions.count},(_,i)=>{
+    const x=dirs[i*3], y=dirs[i*3+1], z=dirs[i*3+2];
+    const u=Math.acos(THREE.MathUtils.clamp(y,-1,1))/Math.PI;
+    return {x,y,z,ring:Math.hypot(x,z),throat:smoothstep(u,.49,.84),tail:smoothstep(u,.605,1)};
+  });
+  const innerFlowMaterial = new THREE.MeshPhysicalMaterial({
+    color:0xc53750,roughness:.08,clearcoat:1,transmission:.68,thickness:.2
+  });
+  function pour(p,fill,time) {
+    blob.visible = p < .935;
+    if (!blob.visible) return;
+    const pull = smoothstep(p,.095,.395);
+    const pinch = smoothstep(p,.765,.837);
+    const fall = smoothstep(p,.837,.936);
+    const size = lerp(Math.cbrt(1-fill),.135,pinch);
+    const phase = p*23 + time*1.45;
+    phaseUniform.value=phase;
+    const center = 20.5 - 3.8*smoothstep(p,.46,.84) - 8.45*fall**2
+      + .13*Math.sin(phase*.82)*(1-pinch);
+    const tip = lerp(center-2.7*size,8.83,pull);
+    for(let i=0;i<rings.length;i++){
+      const {x,y,z,ring,throat,tail}=rings[i];
+      const wave = .25*(Math.sin(x*3+phase*.67)*Math.sin(y*2.4-phase*.8)
+                       +Math.sin(z*3.4+y*2+phase*.61))*(1-pinch);
+      const naturalY = center + (2.7+wave)*size*y;
+      const flow = pull*throat;
+      const height = lerp(naturalY,tip,pull*tail);
+      const pulse = phase*4.6 + height*3.8;
+      const jet = .245/Math.pow(1+tail*9,.25)*(1+.075*Math.sin(pulse)+.035*Math.cos(pulse*1.64))
+                * Math.min(1,ring*6);
+      const radius = lerp((2.22+wave)*size*ring,jet,flow);
+      const sway = .068*flow*(1-tail)*Math.sin(phase*2-9*tail);
+      // Round the upper rings into the last drop while the thread thins in place.
+      const bead = smoothstep(p,.775,.837);
+      const angle = Math.min(Math.PI, Math.acos(THREE.MathUtils.clamp(y,-1,1))/.695);
+      const rounded = .305*Math.sin(angle)*(1-.14*Math.cos(angle));
+      const r = lerp(radius,rounded,bead);
+      const end = p>=.837 ? center+.36*Math.cos(angle)
+        : lerp(height,center+.36*Math.cos(angle),bead*(1-smoothstep(tail,.025,.99)));
+      const inv = ring>1e-6 ? r/ring : 0;
+      positions.setXYZ(i,x*inv+sway*(1-bead),end-20.5,z*inv);
+      thin.setX(i,flow*(1-bead));
+    }
+    positions.needsUpdate=thin.needsUpdate=true;
+    blobGeo.computeVertexNormals();
+  }
+  blob.position.y=20.5;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function showParts({fill,pump:seat,cap}) {
+  const height = LIQ.h * fill;
+  level.constant = liquid.position.y + height;
+  surf.position.y = level.constant + .005;
+  surf.scale.setScalar(.72 + .28*Math.min(1,height/.9));
+  liquid.visible = fill > .001;
+  surf.visible = liquid.visible && fill < .999;
+  glossMat.envMapIntensity = .08 + .24*fill**6;
+  refractMat.uniforms.uLiquid.value.copy(clearBase).lerp(liquidMat.color,Math.min(1,fill*6));
+  // The glass neck is part of the bottle, even before the pump is fitted.
+  head.visible = seat > 0;
+  head.position.y = 19*(1-seat);
+  tube.morphTargetInfluences[0]=smoothstep(head.position.y,0,5);
+  head.rotation.y = calm.matches ? 0 : -.65*(1-smoothstep(seat,.78,1));
+  capMesh.visible = cap > 0;
+  capMesh.position.y = capY + 8*(1-cap);
+  capMesh.rotation.y = calm.matches ? 0 : .58*(1-smoothstep(cap,.12,.86));
+  capMesh.material.uniforms.uAway.value.y = capMesh.position.y-capY-head.position.y;
+  label.visible = true;
+}
+const inside = new THREE.Mesh(new THREE.CylinderGeometry(.118,.078,1,24),innerFlowMaterial);
+scene.add(inside);
+const params=new URLSearchParams(location.search);
+const fixed=params.get('p') ?? (params.has('t') ? Number(params.get('t'))/10 : null);
+const hint=document.querySelector('.hint');
+const chapter=document.querySelector('.story-header span:nth-child(2)');
+controls.enabled=false;
+controls.autoRotate=false;
+controls.enableZoom=controls.enablePan=true;
+controls.enableDamping=false;
+controls.minDistance=9;
+controls.maxPolarAngle=Math.PI-.04;
+renderer.domElement.style.touchAction='pan-y';
+const canvas=renderer.domElement, spin=document.querySelector('#spin');
+const turn=document.querySelector('#turn'), front=document.querySelector('#front');
+let drag=null, angle=0;
+function rotateBottle(degrees){
+  angle=degrees;
+  bottle.rotation.y=THREE.MathUtils.degToRad(angle);
+  const shown=Math.round(((angle+180)%360+360)%360-180);
+  spin.value=shown===-180 && degrees>0 ? 180 : shown;
+  front.textContent=spin.value+'°';
+}
+spin.oninput=()=>rotateBottle(Number(spin.value));
+const REST=-25;   // degrees: the bottle rests turned, showing one side
+rotateBottle(REST);
+front.onclick=()=>resetCamera();
+canvas.onpointerdown=e=>{
+  if(controls.enabled || turn.hidden || !e.isPrimary || e.button!==0)return;
+  canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,start:angle,id:e.pointerId};
+  canvas.style.cursor='grabbing';
+};
+canvas.onpointermove=e=>{
+  if(drag?.id===e.pointerId)rotateBottle(drag.start+(e.clientX-drag.x)*360/Math.min(innerWidth,620));
+};
+canvas.onlostpointercapture=()=>{drag=null;canvas.style.cursor='grab'};
+const get=id=>document.getElementById(id);
+let inspecting=false, capped=false, collared=false;
+const studioPanel=get('studio');
+function framePanel(){
+  const shift=studioPanel.open && innerWidth<1020 ? Math.min(135,innerWidth*.22) : 0;
+  camera.setViewOffset(innerWidth,innerHeight,shift,0,innerWidth,innerHeight);
+}
+studioPanel.ontoggle=framePanel;
+addEventListener('resize',framePanel);
+function resetCamera(){
+  rotateBottle(REST);
+  controls.target.set(0,5.35,0);
+  camera.position.set(0,6.4,Math.max(33,18/camera.aspect));
+  controls.update();
+}
+function inspect(on){
+  inspecting=controls.enabled=on;
+  get('mode').textContent=on?'Back to pour':'Inspect bottle';
+  canvas.style.touchAction=on?'none':'pan-y';
+  if(on)resetCamera();
+}
+get('mode').onclick=()=>inspect(!inspecting);
+function parts(){
+  get('collarToggle').setAttribute('aria-pressed',collared);
+  get('capToggle').setAttribute('aria-pressed',capped);
+}
+get('capToggle').onclick=()=>{
+  if(!inspecting)inspect(true);
+  capped=!capped;
+  if(capped)collared=true;
+  parts();
+};
+get('collarToggle').onclick=()=>{
+  if(!inspecting)inspect(true);
+  collared=!collared;
+  if(!collared)capped=false;
+  parts();
+};
+get('recenter').onclick=resetCamera;
+function palette(){
+  const tint=get('tint').value;
+  customTint.value=tint==='#a80a36'?0:1;
+  liquidMat.color.set(tint);
+  blob.material.color.set(tint);
+  innerFlowMaterial.color.set(tint==='#a80a36'?'#c53750':tint);
+  liquidMat.attenuationColor.set(tint==='#a80a36'?'#5c0420':tint);
+  liquidMat.emissive.copy(liquidMat.color).multiplyScalar(.045);
+  if(tint==='#a80a36')liquidMat.emissive.set('#24000a');
+  blob.material.attenuationColor.set(tint==='#a80a36'?'#9a0a2c':tint);
+  blob.material.emissive.set(tint==='#a80a36'?'#b00a2c':tint);
+  renderer.setClearColor(0x25000e,0);
+  renderer.toneMappingExposure=+get('brightness').value;
+  lightU.uShade.value=+get('shade').value;
+  L.angle=-58+Number(get('direction').value);
+  lightU.uLight.value.copy(lightVec());
+  lightU.uDark.value.set(-lightU.uLight.value.x,-lightU.uLight.value.y,0).normalize();
+}
+studioPanel.oninput=palette;
+get('restore').onclick=()=>{
+  studioPanel.querySelectorAll('input').forEach(el=>el.value=el.defaultValue);
+  capped=collared=false;parts();resetCamera();palette();
+};
+if(location.hash==='#studio')inspect(true);
+studioPanel.open=false;
+framePanel();
+const ingredients=get('ingredients');
+const composition=get('composition'), paper=get('paper'), header=document.querySelector('.story-header');
+const notes=[...document.querySelectorAll('.note')];
+// x, y, size, rotation, blur, then phone x, y, size (the desktop layout scaled: (x-46)/.54, 20+.58y, 1.15s)
+const scatter=[
+  ['86%','66%','50vmin','-12deg','0px','74%','58%','57vw'],
+  ['54%','80%','38vmin','25deg','0px','15%','66%','44vw'],
+  ['88%','22%','31vmin','40deg','0px','78%','33%','36vw'],
+  ['54%','24%','25vmin','-35deg','0px','15%','34%','29vw'],
+  ['70%','8%','19vmin','15deg','2px','44%','25%','22vw'],
+  ['99%','46%','24vmin','70deg','3px','98%','47%','28vw'],
+  ['50%','51%','15vmin','-60deg','4px','7%','50%','17vw'],
+  ['74%','95%','26vmin','10deg','0px','52%','75%','30vw'],
+  // large, soft, running off the edges for depth
+  ['99%','98%','46vmin','-30deg','7px','98%','77%','53vw'],
+  ['98%','0%','34vmin','55deg','8px','96%','20%','39vw'],
+  ['47%','2%','22vmin','-15deg','6px','2%','21%','25vw'],
+  ['62%','43%','13vmin','35deg','1px','30%','45%','15vw'],
+  ['80%','43%','16vmin','-80deg','1px','63%','45%','18vw'],
+  ['46%','97%','20vmin','80deg','5px','0%','76%','23vw'],
+];
+const cluster=get('cluster');
+const specimens=notes.map((button,i)=>{
+  const set=scatter.map((v,j)=>{
+    const image=button.querySelector('img').cloneNode();
+    image.className='specimen';
+    ['x','y','s','r','b','mx','my','ms'].forEach((key,k)=>image.style.setProperty('--'+key,v[k]));
+    image.style.setProperty('--d',j*25+'ms');
+    cluster.append(image);
+    return image;
+  });
+  button.onclick=()=>window.scrollTo({top:ingredients.offsetTop+i*.85*innerHeight,behavior:calm.matches?'instant':'smooth'});
+  return set;
+});
+let active=-1, reveal, orbit;
+function compose(dt){
+  const raw=fixed===null&&!inspecting ? 1+(scrollY-ingredients.offsetTop)/innerHeight : 0;
+  const ease=calm.matches||reveal===undefined ? 1 : 1-Math.exp(-dt*9);
+  reveal=lerp(reveal??0,smoothstep(raw,0,1),ease);
+  const index=Math.round(THREE.MathUtils.clamp((raw-1)/.85,0,2));
+  orbit=lerp(orbit??index,index,ease);
+  if(index!==active){
+    active=index;
+    notes.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',i===index);
+      specimens[i].forEach(image=>image.classList.toggle('active',i===index));
+    });
+  }
+  paper.style.opacity=reveal;
+  header.style.opacity=1-smoothstep(reveal,0,.48);
+  composition.style.visibility=reveal>.32?'visible':'hidden';
+  composition.style.opacity=cluster.style.opacity=smoothstep(reveal,.32,1);
+  composition.querySelector('.notes').style.pointerEvents=reveal>.6?'auto':'none';
+  const narrow=camera.aspect<=.8;
+  const width=2*Math.tan(camera.fov*Math.PI/360)*camera.position.z*camera.aspect;
+  bottle.position.x=narrow?0:width*.19*reveal;
+  bottle.position.y+=reveal*(narrow?1.45:-.35);
+  bottle.scale.setScalar(1-reveal*(narrow?.36:.09));
+  bottle.rotation.y=THREE.MathUtils.degToRad(angle+reveal*(calm.matches?0:44+orbit*145));
+  shadow.position.x+=bottle.position.x;
+  shadow.position.y=bottle.position.y-.01;
+}
+/* ---------- spray finale: cap flies off, bottle turns, pump presses, mist bursts ---------- */
+const MIST=19000, seeds=new Float32Array(MIST*4);
+for(let i=0;i<seeds.length;i++)seeds[i]=Math.random();
+const mistGeo=new THREE.BufferGeometry();
+mistGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MIST*3),3));
+mistGeo.setAttribute('seed',new THREE.BufferAttribute(seeds,4));
+const mistMat=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:THREE.NormalBlending,
+  uniforms:{t:{value:-1},origin:{value:new THREE.Vector3()},dir:{value:new THREE.Vector3(0,0,1)},px:{value:1}},
+  vertexShader:`attribute vec4 seed;
+    uniform float t,px;
+    uniform vec3 origin,dir;
+    varying float alpha, warmth, haze;
+    void main(){
+      float age=t-.36*seed.w;
+      float grain=fract(seed.x*73.17+seed.z*31.73);
+      haze=1.-step(.052,grain);
+      float life=.82+.78*seed.y+.32*seed.w;
+      if(age<=0. || age>=life){
+        gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; return;
+      }
+      vec3 side=normalize(cross(dir,vec3(0.,1.,0.))), up=cross(side,dir);
+      float theta=seed.x*6.283185;
+      // Fast core and slower entrained air around the edge of the cone.
+      float radius=sqrt(-log(max(.001,1.-seed.y)))*.245;
+      float travel=(19.+19.*seed.z)*(1.-exp(-2.25*age))/(1.+radius*.9);
+      float spread=radius*travel*(.55+.45*smoothstep(0.,10.,travel));
+      vec2 radial=vec2(cos(theta),sin(theta));
+      vec2 offset=radial*(.035+spread);
+      float roll=travel*.42-3.*age;
+      offset+=min(1.,travel*.09)*vec2(
+        sin(roll+offset.y*.83)+.36*sin(offset.x*1.4+age*4.),
+        .67*cos(roll+offset.x*.72)+.32*sin(offset.y*1.6-roll));
+      offset.y+=age*(.38-.8*age);
+      vec3 p=origin+dir*travel+side*offset.x+up*offset.y;
+      vec4 mv=viewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*mv;
+      float depth=max(1.,-mv.z);
+      float size=mix(.021+.045*grain*grain,.48+.077*travel,haze);
+      float diameter=px*size/depth;
+      gl_PointSize=clamp(diameter,1.,mix(7.,155.,haze));
+      float fade=smoothstep(0.,.042,age)*(1.-smoothstep(.32*life,life,age));
+      alpha=fade*smoothstep(3.,12.,depth)*min(1.,diameter*diameter)
+           *mix(.19+.46*pow(grain,8.),.045,haze);
+      warmth=.5+.35*sin(theta+.6)+.15*seed.z;
+    }`,
+  fragmentShader:`varying float alpha, warmth, haze;
+    void main(){
+      vec2 uv=gl_PointCoord*2.-1.;
+      float r2=dot(uv,uv);
+      float weight=mix(exp(-3.4*r2),exp(-5.*r2),haze)*(1.-smoothstep(.65,1.,r2));
+      gl_FragColor=vec4(mix(vec3(1.,.73,.79),vec3(1.,.93,.77),warmth),alpha*weight);
+    }`
+});
+const mist=new THREE.Points(mistGeo,mistMat);
+mist.frustumCulled=false; mist.renderOrder=10; scene.add(mist);
+const spraySection=get('spray'), sprayCopy=get('spray-copy');
+let burst=null, aim=0, last=0;
+bottle.rotation.order='ZYX';   // so z tilts the bottle on screen after it has turned
+sprayCopy.querySelector('button').onclick=()=>{burst=performance.now();};
+function spray(){
+  const now=performance.now(), dt=Math.min(.1,(now-last)/1000); last=now;
+  const raw=fixed===null&&!inspecting ? 1+(scrollY-spraySection.offsetTop)/innerHeight : 0;
+  const s=smoothstep(raw,0,1);
+  // the bottle finishes changing angle first, then it sprays
+  aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*3.5));
+  if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+200;
+  const since=burst===null||now<burst?-1:(now-burst)/1000;
+  // two-step press: down fast, spring back
+  const press=since<0||calm.matches?0:smoothstep(since,0,.2)*(1-smoothstep(since,.9,1.3));
+  head.position.y-=.45*press;   // showParts resets this every frame
+  pump.position.y=H+1.3-.45*press;
+  nozzle.position.y=H+2.18-.45*press;
+  sprayCopy.style.opacity=smoothstep(s,.6,1);
+  sprayCopy.style.visibility=s>.6?'visible':'hidden';
+  mist.visible=!calm.matches && since>=.18 && since<2.5;
+  bottle.rotation.z=0;
+  // the liquid clip plane is fixed in the world: lift it away once the bottle moves (it is full here)
+  if(aim>.001){level.constant=1e3;surf.visible=false;}
+  if(!s&&aim<.001)return;
+  paper.style.opacity=reveal*(1-s);
+  composition.style.opacity=cluster.style.opacity=1-smoothstep(s,0,.45);
+  if(s>.45)composition.style.visibility='hidden';
+  const narrow=camera.aspect<=.8;
+  const width=2*Math.tan(camera.fov*Math.PI/360)*camera.position.z*camera.aspect;
+  bottle.scale.multiplyScalar(lerp(1,.85,aim));
+  bottle.rotation.y=lerp(bottle.rotation.y,THREE.MathUtils.degToRad(360),aim);
+  shadow.material.opacity=1-s;
+  capMesh.position.y=capY+30*smoothstep(s,.15,.9);
+  capMesh.rotation.y=calm.matches?0:s*2.4;
+  capMesh.material.uniforms.uAway.value.y=capMesh.position.y-capY;
+  bottle.updateMatrixWorld(true);
+  // centre the bottle sideways only; its height stays put
+  const at=nozzle.getWorldPosition(mistMat.uniforms.origin.value);
+  const mx=-at.x*aim;
+  bottle.position.x+=mx; at.x+=mx;
+  bottle.updateMatrixWorld(true);
+  mistMat.uniforms.dir.value.copy(camera.position).sub(at).normalize();   // straight at the viewer
+  mistMat.uniforms.t.value=since-.18;
+  mistMat.uniforms.px.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
+}
+const wet=get('wet'), wetCtx=wet.getContext('2d'), fog=get('fog');
+const dew=document.createElement('canvas'), dewCtx=dew.getContext('2d');   // fine condensation, painted once per spray
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let drops=[], wetFor=null;
+// A single frame of the scene supplies the inverted reflections for each burst.
+const lens=document.createElement('canvas');
+function bead(c,x,y,r,ry,source){
+  c.save();
+  c.translate(x,y);
+  c.scale(r,ry);
+  c.beginPath();
+  c.moveTo(0,-1);
+  c.bezierCurveTo(.57,-1,.98,-.54,1,.09);
+  c.bezierCurveTo(1.02,.71,.51,1,0,1);
+  c.bezierCurveTo(-.66,1,-1,.59,-1,.08);
+  c.bezierCurveTo(-1,-.48,-.53,-1,0,-1);
+  c.clip();
+  if(source){
+    const span=Math.min(13*r,source.height*.36);
+    c.save();
+    c.scale(-1,-1);
+    c.globalAlpha*=.68;
+    c.drawImage(source,(x*.68+source.width*.16)-span,(y*.68+source.height*.16)-span,2*span,2*span,-1,-1,2,2);
+    c.restore();
+  }
+  const g=c.createRadialGradient(0,.53,.04,0,.08,1.16);
+  g.addColorStop(0,'#ffdbb849');g.addColorStop(.38,'#ffb59c0c');
+  g.addColorStop(.72,'#31001425');g.addColorStop(.89,'#10000da6');g.addColorStop(1,'#ffdcd67a');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);
+  c.lineCap='round';
+  for(const [a,b,size,color] of [[3.72,4.56,.14,'#fffaf2ee'],[.72,1.84,.085,'#ffd7bfc9'],[4.88,4.94,.1,'#fffefa99']]){
+    c.strokeStyle=color;c.lineWidth=size;c.beginPath();c.arc(0,0,.79,a,b);c.stroke();
+  }
+  c.restore();
+}
+let dewN=0, dewDone=false, dewUsed=false, dewKey='';
+// The dew does not depend on the rendered frame, so it is painted in small slices before the spray: same beads, no one-frame stall.
+function paintDew(budget){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio,2), key=w+'x'+h+'x'+dpr;
+  if(key!==dewKey){dewKey=key;dewN=0;dewDone=false;dewCtx.setTransform(1,0,0,1,0,0);dewCtx.clearRect(0,0,dew.width,dew.height);}
+  if(dewDone)return;
+  const total=Math.round(Math.min(8000,w*h/105));
+  const density=(x,y)=>Math.exp(-3*((x/w-.49)**2+1.35*(y/h-.38)**2));
+  dewCtx.setTransform(dpr,0,0,dpr,0,0);
+  for(let n=Math.min(budget,total-dewN);n>0;n--,dewN++){
+    const r=.45+Math.pow(Math.random(),5)*2.6;
+    const x=rnd(0,w),y=rnd(0,h);
+    dewCtx.globalAlpha=density(x,y)*rnd(.3,1);
+    bead(dewCtx,x,y,r,r*rnd(.95,1.1));
+  }
+  if(dewN>=total)dewDone=true;
+}
+function wetGlass(){
+  const since=burst===null?-1:(performance.now()-burst)/1000-(calm.matches?-3:0);
+  const clear=1-smoothstep(boxRaw,0,.45);   // the glass clears as the boxing begins
+  const fade=smoothstep(since,.55,2)*clear;
+  wet.style.opacity=clear;
+  fog.style.opacity=fade; fog.style.visibility=fade?'visible':'hidden';
+  const w=innerWidth, h=innerHeight, dpr=Math.min(devicePixelRatio,2);
+  if(wet.width!==Math.round(w*dpr)||wet.height!==Math.round(h*dpr)){wet.width=dew.width=Math.round(w*dpr); wet.height=dew.height=Math.round(h*dpr); wetFor=null;}
+  wetCtx.setTransform(1,0,0,1,0,0); wetCtx.clearRect(0,0,wet.width,wet.height);
+  if(burst===null&&dewUsed){dewUsed=false;dewDone=false;dewN=0;dewCtx.setTransform(1,0,0,1,0,0);dewCtx.clearRect(0,0,dew.width,dew.height);}   // fresh dew for the next spray
+  if(burst===null&&!dewDone&&scrollY>spraySection.offsetTop-innerHeight*2)paintDew(300);
+  if(since<.45||!clear)return;
+  if(wetFor!==burst){
+    wetFor=burst;
+    lens.width=w;lens.height=h;
+    const lc=lens.getContext('2d');
+    const room=lc.createRadialGradient(w*.5,h*.46,0,w*.5,h*.46,Math.max(w,h)*.65);
+    room.addColorStop(0,'#5d001e');room.addColorStop(1,'#170009');
+    lc.fillStyle=room;lc.fillRect(0,0,w,h);
+    lc.drawImage(renderer.domElement,0,0,w,h);
+    paintDew(1e9);   // normally already painted ahead of time; this only finishes it if the spray came first
+    dewUsed=true;
+    drops=Array.from({length:Math.round(Math.min(160,w*h/5200))},(_,i)=>{
+      const big=i<5;
+      return {x:rnd(0,w),y:rnd(0,big?h*.65:h),r:big?rnd(9,14):2.3+Math.pow(Math.random(),3)*6,
+        born:.6+Math.pow(Math.random(),1.5)*2.4, run:i<3?rnd(12,26):0, squash:rnd(.95,1.18)};
+    });
+  }
+  wetCtx.globalAlpha=smoothstep(since,.6,2.6); wetCtx.drawImage(dew,0,0); wetCtx.globalAlpha=1;
+  wetCtx.setTransform(dpr,0,0,dpr,0,0);
+  for(const d of drops){
+    const age=calm.matches?4:since-d.born; if(age<0)continue;
+    const r=d.r*smoothstep(age,0,.3), t=Math.max(0,age-1);
+    const y=d.y+(calm.matches?0:d.run*t*t/(1+t*.7));
+    if(r<.3||y-r>h)continue;
+    const x=d.x+Math.sin((y-d.y)*.024)*r*.38;
+    if(y-d.y>2){   // a running drop wipes the dew off behind it
+      wetCtx.save(); wetCtx.globalCompositeOperation='destination-out';
+      wetCtx.strokeStyle='#000a'; wetCtx.lineWidth=r*.84; wetCtx.lineCap='round';
+      wetCtx.beginPath(); wetCtx.moveTo(d.x,d.y); for(let v=d.y;v<y;v+=5)wetCtx.lineTo(d.x+Math.sin((v-d.y)*.024)*r*.38,v);
+      wetCtx.lineTo(x,y); wetCtx.stroke();
+      wetCtx.restore();
+    }
+    wetCtx.globalAlpha=.9-.55*smoothstep(x/w,.55,.76)*smoothstep(y/h,.53,.74);
+    bead(wetCtx,x,y,r,r*(d.squash+.24*smoothstep(y-d.y,0,20)),lens);
+    wetCtx.globalAlpha=1;
+  }
+}
+/* ---------- boxing: cap returns, bottle tips back into a silk-lined box, the deep lid slides up and settles over it ---------- */
+const giftBox=new THREE.Group(); giftBox.visible=false; scene.add(giftBox);
+const velvet=(color,glow)=>new THREE.MeshPhysicalMaterial({color,emissive:glow,roughness:.92,sheen:1,sheenRoughness:.35,sheenColor:0xd0506a});
+const shellMat=velvet(0x5c0a20,0x26030b);
+const silk=new THREE.MeshPhysicalMaterial({color:0xa8183f,emissive:0x2c050e,roughness:.36,metalness:.08,sheen:.8,sheenRoughness:.22,sheenColor:0xffb3c2,side:THREE.DoubleSide,vertexColors:true});
+{   // silk weave: crosswise ribs, warp threads and uneven slubs, as both relief and tone
+  const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
+  g.fillStyle='#e6e6e6'; g.fillRect(0,0,256,256);
+  let seed=7; const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let y=0;y<256;y+=4){ g.fillStyle='#ffffff50'; g.fillRect(0,y,256,2); g.fillStyle='#00000018'; g.fillRect(0,y+2,256,1); }
+  for(let x=0;x<256;x+=4){ g.fillStyle='#00000012'; g.fillRect(x,0,1,256); }
+  for(let i=0;i<500;i++){ g.fillStyle=i%2?'#ffffff60':'#0000001c'; g.fillRect(rand()*256,Math.floor(rand()*64)*4,8+rand()*34,2); }
+  const weave=new THREE.CanvasTexture(c); weave.wrapS=weave.wrapT=THREE.RepeatWrapping; weave.repeat.set(5,7); weave.anisotropy=8;
+  weave.colorSpace=THREE.SRGBColorSpace;
+  silk.map=silk.bumpMap=weave; silk.bumpScale=.6; silk.color.multiplyScalar(1.18);   // the weave tone darkens, so lift the dye
+}
+const BW=11.6, BH=16.4, MID=6, RIM=.55;   // bottle units; MID = centre of bottle plus cap
+function slab(parent,w,h,d,mat,x,y,z,r=.18){
+  const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,d/2.2,w/2.2,h/2.2)),mat); m.position.set(x,y,z); parent.add(m); return m;
+}
+// tray: back board, raised walls with a gold bead
+slab(giftBox,BW,BH,.8,shellMat,0,MID,-2.4);
+for(const side of [-1,1]){
+  slab(giftBox,RIM,BH,3.9,shellMat,side*(BW-RIM)/2,MID,-.15);
+  slab(giftBox,BW,RIM,3.9,shellMat,0,MID+side*(BH-RIM)/2,-.15);
+  slab(giftBox,.11,BH-RIM*2,.11,metalMat,side*(BW/2-RIM),MID,1.82);
+  slab(giftBox,BW-RIM*2,.11,.11,metalMat,0,MID+side*(BH/2-RIM),1.82);
+}
+// the lining: satin gathered round a hollow cut to the bottle's outline, filling the tray to its walls
+const inW=BW-RIM*2, inH=BH-RIM*2;
+{
+  // One continuous cushion. Blend the rounded footprints of glass, collar and stopper.
+  const g=new THREE.PlaneGeometry(inW+.06,inH+.06,260,370);
+  const pos=g.attributes.position, shade=[];
+  function footprint(x,y,w,h,r){
+    const a=Math.abs(x)-w+r,b=Math.abs(y)-h+r;
+    return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-r;
+  }
+  function join(a,b){
+    const blend=Math.max(.55-Math.abs(a-b),0);
+    return Math.min(a,b)-blend*blend/2.2;
+  }
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i)+MID;
+    const body=footprint(x,y-4.1,3.17,4.28,.96);
+    const collar=footprint(x,y-8.75,1.18,1,.38);
+    const cap=footprint(x,y-10.28,2.1,1.21,.61);
+    const d=join(body,join(collar,cap));
+    const edge=Math.min(inW/2-Math.abs(x),inH/2-Math.abs(y-MID));
+    // Fine pleats fan out from the bottle: rounded crests, narrow creases, a slight natural drift.
+    const u=Math.atan2((y-MID)*.62,x);
+    const phase=17*u+.45*Math.sin(5*u+.7*d)+.25*Math.cos(3*u-1.2*d);
+    const wave=(2*Math.pow(Math.abs(Math.sin(phase)),.7)-1.3)*smoothstep(d,-.2,.45);
+    const sheen=Math.pow(Math.max(0,Math.cos(2*phase-.9)),6);   // one narrow gleam on each pleat: reads as silk
+    const loft=smoothstep(d,-.24,1.05);
+    const amplitude=(.17+.03*Math.cos(7*u+d))*smoothstep(edge,0,.9);
+    const z=-1.81+1.86*smoothstep(d,-.54,.06)+loft*(1.12+amplitude*wave)
+      +.46*(1-smoothstep(edge,0,.56));
+    pos.setXYZ(i,x,y,z);
+    const tone=(.25+.75*smoothstep(d,-.12,.84))*(.8+.2*wave+.55*sheen)*(.68+.32*smoothstep(edge,0,.44));
+    shade.push(tone,tone*(1+.12*sheen),tone*(1+.08*sheen));   // gleam leans rosy
+  }
+  g.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
+  g.computeVertexNormals();
+  giftBox.add(new THREE.Mesh(g,silk));
+  const bed=silk.clone(); bed.vertexColors=false; bed.color.multiplyScalar(.45);
+  slab(giftBox,inW,inH,.15,bed,0,MID,-1.92);
+}
+// lid: a deep cover with its own side walls, so the closed box has real height
+const cover=new THREE.Group(); giftBox.add(cover);
+const LW=BW+.6, LH=BH+.6, ZF=3.3, ZB=-2.3, LT=.3, deep=ZF-ZB, zc=(ZF+ZB)/2;
+slab(cover,LW,LH,.5,shellMat,0,MID,ZF-.25);
+for(const side of [-1,1]){
+  slab(cover,LT,LH,deep,shellMat,side*(LW-LT)/2,MID,zc,.1);
+  slab(cover,LW,LT,deep,shellMat,0,MID+side*(LH-LT)/2,zc,.1);
+  for(const z of [ZB+.1,ZF-.05]){   // gold edges trace the depth
+    slab(cover,.12,LH,.12,metalMat,side*LW/2,MID,z,.05);
+    slab(cover,LW,.12,.12,metalMat,0,MID+side*LH/2,z,.05);
+  }
+}
+// lid cover: the supplied AURA rose artwork
+const art=document.createElement('canvas'); art.width=1024; art.height=1448;
+const artTex=new THREE.CanvasTexture(art); artTex.colorSpace=THREE.SRGBColorSpace; artTex.anisotropy=8;
+const lidArt=new Image();
+lidArt.onload=()=>{   // trimmed to its outer gold frame
+  const c=art.getContext('2d');
+  c.drawImage(lidArt,17,13,1112,1349,0,0,1024,1448);
+  // Only two borders: the lid's own gold edge and the line hugging the flowers. Paint out the rest.
+  c.setTransform(1024/1112,0,0,1448/1349,-17*1024/1112,-13*1448/1349);   // picture pixels from here
+  c.fillStyle='#470212'; c.beginPath(); c.rect(17,13,1112,1349); c.rect(95,75,954,1224); c.fill('evenodd');
+  c.strokeStyle='#f3d77e'; c.lineWidth=5; c.strokeRect(97,77.5,950,1219);
+  c.setTransform(1,0,0,1,0,0);
+  artTex.needsUpdate=true;
+};
+lidArt.src='images/box-lid-flat.webp';
+const face=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshBasicMaterial({map:artTex,transparent:true,depthWrite:false,toneMapped:false}));
+face.position.set(0,MID,ZF+.04);
+face.renderOrder = 8; // Paint the opaque lid artwork over the bottle logo as it passes.
+cover.add(face);
+const pivot=new THREE.Vector3(), offset=new THREE.Vector3(), leanQ=new THREE.Quaternion(), euler=new THREE.Euler();
+const boxSection=get('boxing'), boxCopy=get('boxing-copy'), bagButton=boxCopy.querySelector('button');
+bagButton.onclick=()=>{   // the bag either arrives or, if already there, swings again
+  get('details-bag').firstElementChild.textContent=bagButton.textContent='Added to bag ✓';
+  if(bagged<1.4)scrollTo({top:bagSection.offsetTop+innerHeight*.65,behavior:calm.matches?'auto':'smooth'});
+  else swingAt=performance.now();
+};   // shortcut: no cart yet, wire to checkout when the shop exists
+let boxRaw=0, boxed=0;
+function boxScene(){
+  const target=fixed===null&&!inspecting ? Math.max(0,1+(scrollY-boxSection.offsetTop)/innerHeight) : 0;
+  boxed=calm.matches?target:lerp(boxed,target,.12); boxRaw=boxed;
+  const t=(a,b)=>smoothstep(boxed,a,b);
+  bottle.position.z=0; bottle.rotation.x=0;   // only this scene moves these, so reset them every frame
+  giftBox.visible=boxed>.3;
+  boxCopy.style.opacity=t(2.3,2.55);
+  boxCopy.style.visibility=boxed>2.3?'visible':'hidden';
+  if(boxed<.001)return;
+  sprayCopy.style.opacity=1-t(0,.3);
+  if(boxed>.3){sprayCopy.style.visibility='hidden'; mist.visible=false;}
+  // cap comes home
+  const back=t(.1,.75);
+  capMesh.position.y=lerp(capMesh.position.y,capY,back);
+  capMesh.rotation.y*=1-back;
+  capMesh.material.uniforms.uAway.value.y=capMesh.position.y-capY;
+  // the coffret rises into view, then the bottle tips back and settles into its bed
+  const arrive=t(.45,1.0), lay=t(.95,1.5), k=bottle.scale.x*lerp(1,.84,lay), lean=-.42*lay;
+  bottle.scale.setScalar(k);
+  const yaw=-.3*t(2.45,2.9);   // straight while it closes; turns only afterwards, to show its depth
+  giftBox.rotation.set(-.42,yaw,0); giftBox.scale.setScalar(k);
+  leanQ.setFromEuler(euler.set(lean,yaw,0));
+  bottle.quaternion.copy(leanQ);                        // bottle and box lean and turn together
+  bottle.position.y+=1.9*arrive;                        // keep the whole case inside the frame
+  pivot.set(0,MID*k,0);
+  offset.copy(pivot).applyQuaternion(bottle.quaternion);
+  bottle.position.add(pivot).sub(offset);                 // lean around the middle, not the base
+  giftBox.position.copy(bottle.position);
+  // until it settles, the bed waits behind the bottle along the leaning axis
+  offset.set(0,-30*(1-arrive),-5*(1-lay)).applyEuler(giftBox.rotation);
+  giftBox.position.add(offset);
+  cover.position.set(0,-30*(1-t(1.55,2.1)),7*(1-t(2.05,2.4)));
+  cover.visible=boxed>1.3;
+  bottle.visible=bottle.visible&&boxed<2.38;
+}
+/* ---------- bag: the closed box drops into an AURA bag, the bag swings once ---------- */
+const GW=15, GH=17, GD=8;   // bag size in bottle units, origin at its centre
+const bag=new THREE.Group(); scene.add(bag);
+const bagPaper=new THREE.MeshStandardMaterial({color:0x66102a,emissive:0x2a050f,roughness:.9});
+slab(bag,GW,.12,GD,bagPaper,0,-GH/2,0);
+const bagInside=new THREE.MeshStandardMaterial({color:0x4c0b1e,emissive:0x1d0309,roughness:.95,side:THREE.BackSide});
+bagPaper.side=THREE.DoubleSide;   // the gussets show from inside too
+// front and back: the supplied AURA bag artwork, trimmed to the bag body
+const bagArt=document.createElement('canvas'); bagArt.width=855; bagArt.height=1013;
+const bagTex=new THREE.CanvasTexture(bagArt); bagTex.colorSpace=THREE.SRGBColorSpace; bagTex.anisotropy=8;
+const faceStock=new THREE.MeshBasicMaterial({map:bagTex,toneMapped:false});
+const bagImage=new Image();
+bagImage.onload=()=>{
+  const c=bagArt.getContext('2d'), part=(x,y,w,h,from=x)=>c.drawImage(bagImage,from,y,w,h,x-143,y-295,w,h);
+  c.drawImage(bagImage,148,300,845,1002,0,0,855,1013);   // inset, so no backdrop slivers at the edges
+  part(362,295,66,100,480); part(720,295,62,100,620);   // cover the pictured cords: the real 3D ones hang there
+  bagTex.needsUpdate=true;
+};
+bagImage.src='images/bag-front.webp';
+for(const side of [-1,1]){
+  const front=new THREE.Mesh(new THREE.PlaneGeometry(GW,GH),faceStock);
+  front.position.z=side*GD/2;front.rotation.y=side<0?Math.PI:0;bag.add(front);
+  const inner=front.clone();inner.material=bagInside;inner.position.z=side*(GD/2-.04);bag.add(inner);   // the wall seen through the mouth
+  // Inward gusset with triangular folds at the base.
+  const panel=new THREE.PlaneGeometry(GD,GH,32,68),v=panel.attributes.position;
+  for(let i=0;i<v.count;i++){
+    const depth=GD/2-Math.abs(v.getX(i)),height=v.getY(i)+GH/2;
+    v.setZ(i,-.26*Math.min(depth,height)*(.46+.54*height/GH));
+  }
+  panel.computeVertexNormals();
+  const flank=new THREE.Mesh(panel,bagPaper);
+  flank.position.x=side*GW/2;flank.rotation.y=side*Math.PI/2;bag.add(flank);
+}
+// twisted rope handles through gold eyelets
+const braid=(()=>{
+  const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+  g.fillStyle='#8c1a33'; g.fillRect(0,0,64,64); g.lineWidth=7;
+  for(const [dir,tone] of [[1,'#4a0616'],[-1,'#b23a52']])for(let x=-64;x<128;x+=16){ g.strokeStyle=tone; g.beginPath(); g.moveTo(x,0); g.lineTo(x+dir*64,64); g.stroke(); }
+  const map=new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace; map.wrapS=map.wrapT=THREE.RepeatWrapping; map.repeat.set(34,2); map.anisotropy=8; return map;
+})();
+const rope=new THREE.MeshStandardMaterial({map:braid,bumpMap:braid,bumpScale:1.5,roughness:.75});
+for(const side of [-1,1]){
+  const h=new THREE.Group(); h.position.set(0,GH/2,side*(GD/2+.34)); bag.add(h);
+  const half=[[3.16,-1.22],[3.02,.4],[2.6,2.4],[1.8,3.85],[.8,4.45]];
+  const path=new THREE.CatmullRomCurve3([...half.map(([x,y])=>[-x,y]),[0,4.6],...half.slice().reverse()].map(([x,y])=>new THREE.Vector3(x,y,0)));
+  h.add(new THREE.Mesh(new THREE.TubeGeometry(path,120,.3,14),rope));
+  for(const x of [-3.16,3.16]){
+    const eye=new THREE.Mesh(new THREE.TorusGeometry(.36,.13,12,32),metalMat); eye.position.set(x,-1.22,-.22*side); h.add(eye);
+  }
+}
+get('details-bag').onclick=e=>{e.currentTarget.firstElementChild.textContent=bagButton.textContent='Added to bag ✓';};
+const bagSection=get('bag'), hang=new THREE.Vector3(), rest=new THREE.Vector3(), centre=new THREE.Vector3();
+let bagged=0, swingAt=0, swung=false;
+function bagScene(){
+  const target=fixed===null&&!inspecting ? Math.max(0,1+(scrollY-bagSection.offsetTop)/innerHeight) : 0;
+  bagged=calm.matches?target:lerp(bagged,target,.12);
+  const t=(a,b)=>smoothstep(bagged,a,b);
+  bag.visible=bagged>.05;
+  if(bagged<.001)return;
+  const shown=Math.max(1-t(0,.2),t(1.35,1.55));
+  boxCopy.style.opacity=Math.min(boxCopy.style.opacity,shown);
+  boxCopy.style.visibility=boxCopy.style.opacity>.05?'visible':'hidden';
+  // order: box lifts clear, bag arrives under it (mouth tipped toward us), box glides in, bag dips
+  const k=giftBox.scale.x, size=k*(.62+.07*t(1.12,1.5)), lift=t(.08,.5), arrive=t(.22,.6), drop=t(.64,1.12);
+  const land=Math.sin(Math.PI*t(1,1.3));                 // the bag takes the weight
+  const tip=.5*(1-t(1.05,1.38));                        // open mouth visible while the box goes in
+  centre.set(0,MID*k,0).applyEuler(giftBox.rotation).add(giftBox.position);   // where the closed box sits now
+  rest.copy(centre); rest.y-=(3-2.6*t(1.12,1.5))*k+1.2*k*land; rest.y-=26*k*(1-arrive);
+  if(bagged>1.4&&!swung){swung=true; swingAt=performance.now();}
+  if(bagged<1.2)swung=false;
+  const age=(performance.now()-swingAt)/1000;
+  const angle=swung&&!calm.matches?.13*Math.sin(age*6)*Math.exp(-age*1.6):0;
+  hang.copy(rest); hang.y+=(GH/2+4.6)*size;
+  bag.position.copy(rest).sub(hang).applyAxisAngle(Z,angle).add(hang);
+  bag.rotation.set(tip,-.3,angle);
+  bag.scale.set(size*(1+.035*land),size*(1-.045*land),size*(1+.035*land));
+  // the box rides on the bag's own axis, so it slides straight through the mouth
+  offset.set(0,19*(1-drop)*size,0).applyEuler(bag.rotation).add(bag.position);
+  offset.y+=26*k*(1-arrive);                             // hover height is measured from where the bag will be
+  centre.lerp(offset,lift);
+  giftBox.rotation.set(lerp(-.42,tip,lift),lerp(giftBox.rotation.y,-.3,lift),angle+.07*Math.sin(Math.PI*t(.64,1.12)));
+  giftBox.scale.setScalar(lerp(k,size,lift));
+  offset.set(0,MID*giftBox.scale.x,0).applyEuler(giftBox.rotation);
+  giftBox.position.copy(centre).sub(offset);
+}
+const Z=new THREE.Vector3(0,0,1);
+const heroSpace=get('hero-space');
+let progress;
+const clock = new THREE.Clock();
+function frame(time) {
+  const target = THREE.MathUtils.clamp(fixed === null ?
+    (scrollY-heroSpace.offsetHeight) / (ingredients.offsetTop-innerHeight-heroSpace.offsetHeight) : Number(fixed)||0,0,1);
+  const dt=clock.getDelta();
+  progress=calm.matches || progress===undefined ? target : lerp(progress,target,1-Math.exp(-dt*13));
+  const q=inspecting?1:progress;
+  const exchange=smoothstep(q,.11,.32);
+  // Reserve the final stretch for assembling the finished bottle.
+  const p=THREE.MathUtils.clamp((q-.36)/.43,0,1);
+  const beforePour=q<.36;
+  const angle=Math.PI*exchange;
+  const spread=3.2*Math.sin(Math.PI*exchange);
+  const capSize=(1-smoothstep(exchange,.53,1))*1.35;
+  const blobSize=smoothstep(exchange,.05,.65);
+  storyCap.visible=capSize>.003;
+  storyCap.scale.setScalar(Math.max(.001,capSize));
+  storyCap.position.set(-spread,20.5-CAP.h*.5*capSize,0);
+  storyCap.rotation.y=-angle*.3;
+  const fill=.988*smoothstep(p,.433,.884)+.012*smoothstep(p,.933,.962);
+  const appear=smoothstep(p,.04,.32)*smoothstep(q,.36,.4);
+  turn.hidden=p<.31;
+  const finish=smoothstep(p,.84,1);
+  const intro=1-smoothstep(p,0,.25);
+  const close=smoothstep(q,.82,.985);
+  const focus=12+8.5*intro-3.7*finish-2*close;
+  chapter.style.opacity=1-smoothstep(q,.775,.81)+smoothstep(q,.96,1);
+  if(!inspecting){
+  camera.position.set(0,focus+3-1.5*finish-.9*close,Math.max(58-32*intro-15*finish-9*close,(24-7*finish)/camera.aspect));
+  camera.lookAt(0,focus,0);
+  }
+  get("cap-title").style.opacity=1-smoothstep(q,.04,.11);
+  hint.style.opacity=1-smoothstep(q,.04,.11);
+  bottle.visible=appear>.002;
+  bottle.position.y=-12*(1-appear);
+  shadow.material.opacity=appear;
+  pour(p,fill,time);
+  if(beforePour){ blob.visible=blobSize>.003; blob.scale.setScalar(Math.max(.001,blobSize)); blob.position.x=spread; }
+  else {blob.scale.setScalar(1);blob.position.x=0;}
+  // Ease through the long approach, then slow down for the last few millimeters.
+  const seat=inspecting ? Number(collared) :
+    .91*smoothstep(q,.77,.876)+.09*smoothstep(q,.845,.902);
+  const cap=inspecting ? Number(capped) :
+    .78*smoothstep(q,.883,.96)+.22*smoothstep(q,.935,.988);
+  showParts({fill,pump:seat,cap});
+  const depth=smoothstep(p,.388,.434);
+  meniscusMat.uniforms.phase.value=time*5+p*42;
+  meniscusMat.uniforms.impact.value=smoothstep(p,.434,.48)*(1-smoothstep(p,.84,.91))
+    +.65*smoothstep(p,.93,.94)*(1-smoothstep(p,.94,.98));
+  const top=lerp(8.98,surf.position.y,smoothstep(p,.837,.85));
+  const base=lerp(8.98,surf.position.y-.22,depth);
+  inside.visible=top-base>.001 && p<.85;
+  inside.scale.x=inside.scale.z=1-smoothstep(p,.775,.85);
+  inside.position.y=(top+base)*.5;
+  inside.scale.y=Math.max(.001,top-base);
+  // keep the key light top-left of the *screen*: spin the studio with the camera
+  const az = 0;
+  scene.environmentRotation.y = THREE.MathUtils.degToRad(L.angle+58);
+  metalMat.envMapRotation.y=scene.environmentRotation.y;
+  // soft shadow falls away from the light (to the lower right of the screen)
+  const sx = -lightU.uLight.value.x * 2.3, sz = -lightU.uLight.value.z * 0.5;
+  shadow.position.x = sx * Math.cos(az) + sz * Math.sin(az);
+  shadow.position.z = -sx * Math.sin(az) + sz * Math.cos(az);
+  compose(dt);
+  spray();
+  boxScene(); bagScene();
+  endingScene();
+  // covered by the hero until the petals wash over: draw once to warm up shaders, then skip while hidden
+  if(seek!==null || !warm || scrollY>heroSpace.offsetHeight*.4){
+    warm=true;
+    renderer.render(scene, camera);
+    wetGlass();   // same task as the render, so the WebGL canvas can still be copied
+  }
+}
+let warm=false;
+function endingScene(){
+  const section=get('details');
+  let k=fixed===null&&!inspecting ? THREE.MathUtils.clamp((scrollY+innerHeight-section.offsetTop)/section.offsetHeight,0,1) : 0;
+  if(calm.matches) k=k>.3?1:0;
+  const rise=smoothstep(k,.05,.55);
+  get('stage').style.transform=k?`translateY(${-13*rise}vh) scale(${1-.22*rise})`:'';
+  section.style.setProperty('--petals',smoothstep(k,.1,.4));
+  section.style.setProperty('--copy',smoothstep(k,.5,.85));
+  section.style.visibility=k>0?'visible':'hidden';
+  section.classList.toggle('land',k>.45);
+  section.classList.toggle('signed',k>.62);
+  if(k){   // screen position of the bag's base, from its unswung pose so the petals stay put while it sways
+    const box=renderer.domElement.getBoundingClientRect(), size=bag.scale.x;
+    const [a,b]=[-1,1].map(side=>{
+      const p=new THREE.Vector3(side*GW/2,-GH/2,GD/2).multiplyScalar(size).applyAxisAngle(new THREE.Vector3(0,1,0),-.3).add(rest).project(camera);
+      return {x:box.left+(p.x+1)/2*box.width, y:box.top+(1-p.y)/2*box.height};
+    });
+    // short or narrow screens: if the copy would run into the footer, lift the bag a little more so the text sits below it instead of over it
+    let gy=(a.y+b.y)/2;
+    const need=gy+14+section.querySelector('.ending').offsetHeight+10-section.querySelector('footer').getBoundingClientRect().top;
+    if(need>0){
+      const lift=Math.min(need,innerHeight*.12)*rise;
+      get('stage').style.transform=`translateY(calc(${-13*rise}vh - ${lift}px)) scale(${1-.22*rise})`;
+      gy-=lift;
+    }
+    section.style.setProperty('--gx',(a.x+b.x)/2+'px'); section.style.setProperty('--gy',gy+'px'); section.style.setProperty('--bw',b.x-a.x+'px');
+  }
+  updatePetals(k);
+  section.style.pointerEvents=k>.7?'auto':'none';
+  document.querySelector('.story-header').style.opacity='';
+  document.querySelector('.story-header').classList.toggle('day',k>.2);
+  document.querySelector('.story-frame').style.setProperty('--day',smoothstep(k,.05,.35));
+  boxCopy.style.opacity*=1-smoothstep(k,0,.1);
+  if(boxCopy.style.opacity<.05)boxCopy.style.visibility='hidden';
+  // tall screens: the text sits under the box. The box never moves up; it only shrinks from its top edge (.26) to clear the text.
+  const view=renderer.domElement, w=view.clientWidth, h=view.clientHeight;
+  const m=camera.aspect<=.8 ? smoothstep(boxed,.3,1.5)*(1-smoothstep(k,0,.3)) : 0;
+  const under=boxCopy.offsetTop/innerHeight-.02;   // .495 = height of the box, share of screen
+  const zoom=lerp(1,THREE.MathUtils.clamp((under-.26)/.495,.7,1),m), lift=.26*(zoom-1);
+  if(m>.001)camera.setViewOffset(w*zoom,h*zoom,(zoom-1)*w/2,lift*h,w,h); else if(camera.view?.enabled)camera.clearViewOffset();
+}
+// hover or tap the bag at the end and it sways again (same swing as when the box drops in)
+const ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
+let over=false;
+function sway(e){
+  if(!get('details').classList.contains('land'))return;
+  const box=renderer.domElement.getBoundingClientRect();
+  pointer.set((e.clientX-box.left)/box.width*2-1,1-(e.clientY-box.top)/box.height*2);
+  ray.setFromCamera(pointer,camera);
+  const hit=ray.intersectObject(bag,true).length>0;
+  if(hit&&(!over||e.type==='pointerdown')&&performance.now()-swingAt>900)swingAt=performance.now();
+  over=hit;
+}
+addEventListener('pointermove',sway,{passive:true}); addEventListener('pointerdown',sway,{passive:true});
+// Petals ride a breeze in from the top-left corner. Most settle beside the bag or along the bottom; some sail on.
+// Once PILE petals have claimed a spot on the floor, the rest keep drifting through without landing.
+const floor=get('details').querySelector('.fall');
+const PILE=110, EVERY=.2;   // most petals the floor keeps; seconds between new petals
+const petals=[], rand=(a,b)=>a+Math.random()*(b-a), clamp01=v=>Math.min(1,Math.max(0,v));
+let breeze=0, since=EVERY, petalClock=0;
+function spawn(){
+  const el=new Image(); el.src='images/petal-big.webp'; el.alt=''; floor.append(el);
+  const depth=Math.random(), roll=Math.random();
+  const p={el, u:0, depth, ox:0, oy:0, ov:0, ow:0,
+    where: roll<.42||petals.filter(q=>q.where!=='away').length>=PILE?'away':roll<.47?'front':roll<.74?'bag':'floor',
+    size: (10+depth*depth*Math.min(36,innerWidth*.06))*2.27,   // px, same range as the hero petals (index-breeze.html)
+    sx:rand(-.14,.06), sy:rand(-.14,.10),        // start, in screens: the top-left corner
+    tx:Math.random(), ty:Math.random(), side:Math.random()<.5?-1:1,
+    time:rand(6.2,8.4)-depth*1.6,                // near petals cross faster
+    lift:rand(.07,.13), waves:rand(1.5,2.2), phase:rand(-.7,.7),
+    rest:rand(-70,70), spin:rand(140,380)*(Math.random()<.8?1:-1), flip:rand(1.4,2.8)};
+  // the hero's extra-large (2x) petals only sail past here; none of them stays on the page
+  if(p.where==='away'&&!calm.matches&&Math.random()<.35)p.size*=2;
+  if(p.where!=='away'&&Math.random()<.8)p.size*=.55;   // most petals that settle are small
+  el.style.width=p.size+'px';
+  if(p.where==='away'&&!calm.matches){   // flying petals: blown like the hero's (index-breeze.html)
+    const side=Math.random()<.5;
+    Object.assign(p,{x:side?rand(-100,-40):rand(-60,innerWidth*.5), y:side?rand(-40,innerHeight*.6):rand(-100,-40),
+      sw:rand(.4,1.1), ph:rand(0,6.3), rx:rand(0,6.3), rz:rand(0,6.3), sp:rand(.5,1.6), k:Math.random()});
+    el.style.filter='blur('+Math.abs(depth-.45)*7+'px)';   // near and far petals soft, like depth of field
+    blow(p,0);
+  }
+  petals.push(p);
+  return p;
+}
+function target(p,w,h){
+  const at=name=>parseFloat(get('details').style.getPropertyValue(name))||0;
+  if(p.where==='away')   // fan out over the whole screen: leave by the right edge or by the bottom
+    return p.ty<.65 ? [w*1.12, h*(p.ty*1.6-.05)] : [w*(p.ty-.65)*3, h*1.12];
+  if(p.where==='front'){   // along the bottom of the bag, overlapping it
+    const bw=at('--bw');
+    return [at('--gx')+bw*.52*(p.tx*2-1), at('--gy')-bw*.1*p.ty];
+  }
+  if(p.where==='bag'){
+    const bw=at('--bw'), x=at('--gx')+p.side*bw*(.56+.55*p.tx);
+    return [Math.min(w*.93,Math.max(w*.07,x)), at('--gy')+bw*(p.ty*.12-.03)];
+  }
+  // the floor sits just above the footer links, so petals never rest on them
+  const links=Math.min(...[...get('details').querySelectorAll('footer a')].map(a=>a.getBoundingClientRect().top));
+  return [w*(.04+.92*Math.pow(p.tx,.8)), links-p.size*.4-8-h*.04*p.ty];   // the wind piles a few more to the right
+}
+function place(p){
+  const w=innerWidth, h=innerHeight, u=p.u, [tx,ty]=target(p,w,h), x0=p.sx*w, y0=p.sy*h;
+  const away=p.where==='away';
+  // carried sideways first, sinking only as the breeze lets go
+  const ax=away?u:1-Math.pow(1-u,1.45), ay=away?u:u*u*(3-2*u);   // sinking eases out first, so petals glide in along the floor
+  const air=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.8);      // 0 at both ends, so nothing jumps
+  const wave=2*Math.PI*(p.waves*u-breeze*.16)+p.phase;          // shared clock: neighbours ride the same ribbon
+  const x=x0+(tx-x0)*ax+Math.cos(wave)*p.lift*h*.7*air;
+  const y=y0+(ty-y0)*ay+Math.sin(wave)*p.lift*h*air;
+  const turn=p.rest+p.spin*Math.pow(1-u,1.4)*(away?-1:1)+22*Math.sin(wave)*air;
+  const tumbleX=(away?15:22*clamp01((u-.7)/.3))+20*Math.sin(wave*p.flip*.5)*air;
+  const tumbleY=20*Math.sin(wave*p.flip*.37+p.phase)*air;
+  p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) perspective(600px) rotate(${turn}deg) rotateX(${tumbleX}deg) rotateY(${tumbleY}deg)`;
+  p.x=x; p.y=y;
+}
+function blow(p,go){
+  const vx=95+p.depth*155;   // near petals cross faster
+  p.ph+=p.sw*go*1.6; p.rx+=p.sp*go; p.rz+=p.sp*.6*go;
+  p.x+=(vx+Math.cos(p.ph)*26)*go;
+  p.y+=(vx*innerHeight/innerWidth*(.25+p.k*1.1)+Math.sin(p.ph)*48*(.4+p.depth))*go;
+  p.el.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${p.rz}rad) scaleX(${.78+.22*Math.abs(Math.cos(p.rx))})`;
+}
+// the mouse (or a finger) is a small gust: nearby petals are pushed away, swirl on, then drift back
+const mouse={x:-1e4, y:-1e4, vx:0, vy:0, t:0};
+addEventListener('pointermove',e=>{
+  const dt=Math.max(16,e.timeStamp-mouse.t)/1000;
+  if(dt<.1){ mouse.vx=(e.clientX-mouse.x)/dt; mouse.vy=(e.clientY-mouse.y)/dt; }
+  mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=e.timeStamp;
+},{passive:true});
+const away=()=>{mouse.x=mouse.y=-1e4; mouse.vx=mouse.vy=0;};
+document.documentElement.addEventListener('pointerleave',away); addEventListener('pointercancel',away);
+addEventListener('pointerup',e=>{if(e.pointerType==='touch')away();});
+function gust(p,dt){
+  if(p.x===undefined)return;   // just spawned, not placed yet
+  const dx=p.x+p.ox-mouse.x, dy=p.y+p.oy-mouse.y, d=Math.hypot(dx,dy)||1;
+  const near=Math.max(0,1-d/(70+p.size*.6));
+  if(near){ p.ov+=(dx/d*1600+mouse.vx*4)*near*dt; p.ow+=(dy/d*1600+mouse.vy*4)*near*dt; }
+  const drag=Math.exp(-3*dt), home=Math.exp(-.35*dt);   // home: how fast a pushed petal drifts back
+  p.ov*=drag; p.ow*=drag;
+  p.ox=(p.ox+p.ov*dt)*home; p.oy=(p.oy+p.ow*dt)*home;
+  p.el.style.translate=p.ox+'px '+p.oy+'px';   // separate from transform, so the flight path is untouched
+}
+function updatePetals(k){
+  const now=performance.now()/1000, dt=Math.min(.1,now-petalClock); petalClock=now;
+  if(k<.1){ if(petals.length){ petals.length=0; floor.replaceChildren(); since=EVERY; } return; }
+  if(calm.matches){   // no motion: a few petals already at rest
+    while(petals.length<18){ const p=spawn(); p.u=1; if(p.where==='away')p.where='floor'; }
+    petals.forEach(place); return;
+  }
+  const wind=1+.32*Math.sin(now*.7)+.18*Math.sin(now*1.9+1);   // the breeze swells and eases
+  breeze+=dt*wind;
+  mouse.vx*=Math.exp(-8*dt); mouse.vy*=Math.exp(-8*dt);   // a resting mouse stops sweeping
+  if(k>.45&&(since+=dt)>=EVERY/wind){ since=0; spawn(); }
+  for(let i=petals.length-1;i>=0;i--){
+    const p=petals[i];
+    gust(p,dt);
+    if(p.where==='away'){
+      blow(p,dt*wind);
+      if(p.x>innerWidth+p.size||p.y>innerHeight+p.size){ p.el.remove(); petals.splice(i,1); }
+      continue;
+    }
+    if(p.u<1)p.u=Math.min(1,p.u+dt*wind/p.time);
+    place(p);
+  }
+}
+const seek=new URLSearchParams(location.search).get('t');
+if(seek!==null){frame(Number(seek));window.__ready=true;}
+else renderer.setAnimationLoop(()=>frame(calm.matches?0:clock.elapsedTime));
+</script>
+<script>
+// petals wash over the hero; it swaps for the story underneath while they cover the screen
+(() => {
+  const f = document.getElementById('hero-frame'), space = document.getElementById('hero-space');
+  const chapter = document.querySelector('.story-header span:nth-child(2)'), label = chapter.textContent;
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const button = document.getElementById('discover');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const surface=document.getElementById('bottle-drag');
+  let pointer=null, originX=0, initialAngle=0;
+  const model=()=>f.contentWindow.__aura?.bottle;
+  surface.onpointerdown=e=>{
+    const bottle=model();
+    if(!bottle || pointer!==null || e.button!==0)return;
+    pointer=e.pointerId; originX=e.clientX; initialAngle=bottle.rotation.y;
+    surface.setPointerCapture(pointer);
+    bottle.userData.turnTarget=initialAngle;
+  };
+  surface.onpointermove=e=>{
+    if(e.pointerId!==pointer)return;
+    model().userData.turnTarget=Math.max(-1.35,Math.min(1.35,initialAngle+(e.clientX-originX)*.009));
+  };
+  function release(){
+    if(pointer===null)return;
+    pointer=null;
+    if(model())model().userData.turnTarget=0;
+  }
+  surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=release;
+  addEventListener('blur',release);
+  button.onclick = () => window.scrollTo({top:space.offsetHeight,behavior:reduced.matches?'instant':'smooth'});
+  let last;
+  const update = () => {
+    const t = clamp(scrollY / space.offsetHeight);
+    if (t === last) return;
+    last = t;
+    f.style.visibility = t < 1 ? '' : 'hidden';
+    chapter.textContent = t < .5 ? 'CHAPTER 01 / 03' : label;
+    chapter.parentElement.classList.toggle('light', t < .5);
+    chapter.nextElementSibling.style.color = t < (reduced.matches ? .5 : .69) ? '#681029' : '';
+    button.style.opacity = 1-clamp(t*5);
+    document.getElementById('opening-signature').style.opacity = 1-clamp(t*5);
+    button.hidden = t >= .2;
+    surface.hidden=t>=.2;
+    if(surface.hidden)release();
+    // Local file frames have opaque origins. Only send public scroll progress.
+    f.contentWindow.postMessage({auraProgress:t}, '*');
+  };
+  reduced.addEventListener('change',()=>{last=undefined;update()});
+  f.addEventListener('load',()=>{last=undefined;update()});
+  addEventListener('scroll', update, { passive: true });
+  // the hero frame takes no pointer events, so pass the mouse on to it
+  const point = (x,y) => { if (last < 1) f.contentWindow.postMessage({auraMouse:[x,y]}, '*'); };
+  addEventListener('pointermove', e => point(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointercancel', () => point(-1e4, -1e4));
+  document.documentElement.addEventListener('pointerleave', () => point(-1e4, -1e4));
+  addEventListener('resize', update);
+  update();
+})();
+</script>
+<script>
+// slow zones: near pouring, assembling and boxing the same scroll moves the page less. Nothing moves by itself.
+// Delete this block to get normal speed everywhere. Touch, keys, scrollbar and reduced motion are untouched.
+(() => {
+  const SPEED = .4;   // share of normal scroll speed inside a slow zone (1 = normal)
+  const el = id => document.getElementById(id);
+  history.scrollRestoration = 'manual';   // refresh starts at the top, not mid-story
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.style.overflow === 'hidden') return;
+    const vh = innerHeight, hero = el('hero-space').offsetHeight, box = el('boxing').offsetTop;
+    const pour = hero + .34 * (el('ingredients').offsetTop - vh - hero), done = el('ingredients').offsetTop - vh;
+    const d = e.deltaY * (e.deltaMode ? 30 : 1), to = scrollY + d;
+    const slow = [[pour, done], [box, box + 1.6*vh]].some(([a, b]) => Math.max(scrollY, to) > a && Math.min(scrollY, to) < b);
+    if (!slow) return;
+    e.preventDefault();
+    const max = .06 * vh;   // ceiling per wheel event, so a hard flick cannot fly past the scene
+    scrollBy({ top: Math.max(-max, Math.min(max, d * SPEED)), behavior: 'instant' });
+  }, { passive: false });
+})();
+</script>
+<script>
+// Perfume spray trail: glittering droplets glide out in a cone behind the pointer, twinkle and drift down.
+// Sampled by distance so it follows the gesture at any pointer speed.
+(() => {
+  const enabled = matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const layer = document.createElement('canvas');
+  layer.setAttribute('aria-hidden','true');
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:120;width:100%;height:100%';
+  const ink = layer.getContext('2d');
+  const DRAG = 2.2;   // how fast droplets lose speed in air; lower = softer glide
+  const colors = ['#fff6dc','#f2cc7e','#cf9a45','#a9722f','#c4807a'];   // golds and rose, so it reads on cream and burgundy
+  const haze = document.createElement('canvas');
+  haze.width = haze.height = 64;
+  const hazeInk = haze.getContext('2d'), soft = hazeInk.createRadialGradient(32,32,0,32,32,32);
+  soft.addColorStop(0,'#ffe4bc'); soft.addColorStop(.5,'#cb886e66'); soft.addColorStop(1,'#cb886e00');
+  hazeInk.fillStyle = soft; hazeInk.fillRect(0,0,64,64);
+  const drops = [];
+  let previous, frame;
+
+  function resize() {
+    const ratio = Math.min(devicePixelRatio, 2);
+    layer.width = innerWidth * ratio;
+    layer.height = innerHeight * ratio;
+    ink.setTransform(ratio,0,0,ratio,0,0);
+    previous = null;
+  }
+  function draw(now) {
+    ink.clearRect(0,0,innerWidth,innerHeight);
+    let alive = 0;
+    for (const d of drops) {
+      const t = Math.max(0,(now - d.born)/1000), age = t/d.life;
+      if (age >= 1) continue;
+      drops[alive++] = d;
+      const travel = (1-Math.exp(-DRAG*t))/DRAG;
+      const x = d.x + d.vx*travel, y = d.y + d.vy*travel + 9*t*t;
+      if (d.haze) {
+        const size = 14 + age*46;
+        ink.globalAlpha = .13*(1-age)**2;
+        ink.drawImage(haze,x-size/2,y-size/2,size,size);
+      } else {
+        // fade in and out softly; each grain twinkles at its own pace like a turning flake
+        const fade = Math.min(1,t*9)*(1-age)**1.4;
+        const twinkle = .5+.5*Math.sin(d.phase+t*d.rate);
+        ink.fillStyle = twinkle > .93 ? '#fffdf4' : d.color;
+        ink.beginPath();
+        if (d.star) {   // four-point sparkle that opens and closes
+          const s = d.r*(1+4*twinkle**3), w = s*.16;
+          ink.moveTo(x,y-s); ink.quadraticCurveTo(x+w,y-w,x+s,y); ink.quadraticCurveTo(x+w,y+w,x,y+s);
+          ink.quadraticCurveTo(x-w,y+w,x-s,y); ink.quadraticCurveTo(x-w,y-w,x,y-s);
+        } else ink.arc(x,y,d.r*(.7+.5*twinkle),0,Math.PI*2);
+        ink.globalAlpha = fade*(.35+.65*twinkle);
+        ink.fill();
+      }
+    }
+    drops.length = alive;
+    frame = alive ? requestAnimationFrame(draw) : null;
+    if (!frame) layer.remove();
+  }
+  function move(event) {
+    if (!enabled.matches || event.pointerType !== 'mouse') return;
+    const x = event.clientX, y = event.clientY, now = performance.now();
+    if (!previous || now - previous.time > 140) previous = {x,y,time:now};
+    const dx = x - previous.x, dy = y - previous.y;
+    const length = Math.hypot(dx,dy);
+    if (length < 6) return;
+    const steps = Math.min(32,Math.floor(length/6));
+    const back = Math.atan2(-dy,-dx);
+    for (let i=1; i<=steps; i++) {
+      for (let n=0; n<6; n++) {
+        const isHaze = n === 0;
+        // two randoms added: most droplets stay near the middle of the cone, a few stray wide
+        const angle = back + (Math.random()+Math.random()-1)*1.05;
+        const speed = isHaze ? 30 : 20 + Math.random()*120;
+        drops.push({
+          x:previous.x+dx*i/steps, y:previous.y+dy*i/steps,
+          vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed,
+          born:now, life:.9+Math.random()*.8, haze:isHaze,
+          star:Math.random()<.09, phase:Math.random()*6.3, rate:5+Math.random()*7,
+          r:Math.random()<.08 ? 1.5+Math.random()*.9 : .5+Math.random()*.8,
+          color:colors[Math.random()*colors.length|0]
+        });
+      }
+    }
+    if (drops.length>1100) drops.splice(0,drops.length-1100);
+    previous = {x,y,time:now};
+    if (!frame) {
+      document.body.append(layer);
+      frame = requestAnimationFrame(draw);
+    }
+  }
+  resize();
+  addEventListener('resize',resize);
+  addEventListener('pointermove',move,{passive:true});
+  document.addEventListener('pointerleave',()=>{ previous=null; });
+  enabled.addEventListener('change',()=>{ drops.length=0; previous=null; });
+})();
+</script>
+<style>
+/* rose petal in place of the system arrow; a sparkle joins it over anything clickable */
+@media (any-pointer:fine){
+  *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cg%20transform%3D%27translate%28-2%20-2%29%20scale%28.5%29%27%3E%3Cpath%20d%3D%27M10%2010C36%206%2058%2024%2052%2044C46%2060%2020%2054%2014%2036Z%27%20fill%3D%27%238c1c38%27%20stroke%3D%27%23f2cc7e%27%20stroke-width%3D%272.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M10%2010Q32%2028%2042%2046%27%20fill%3D%27none%27%20stroke%3D%27%23e8b4ab%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3C/g%3E%3C/svg%3E") 3 3,auto !important}
+  button,button *,a,a *,summary,#env,#env *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cg%20transform%3D%27translate%28-2%20-2%29%20scale%28.5%29%27%3E%3Cpath%20d%3D%27M10%2010C36%206%2058%2024%2052%2044C46%2060%2020%2054%2014%2036Z%27%20fill%3D%27%238c1c38%27%20stroke%3D%27%23f2cc7e%27%20stroke-width%3D%272.4%27%20stroke-linejoin%3D%27round%27/%3E%3Cpath%20d%3D%27M10%2010Q32%2028%2042%2046%27%20fill%3D%27none%27%20stroke%3D%27%23e8b4ab%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27/%3E%3C/g%3E%3Cpath%20d%3D%27M25%201q1%205%206%206q-5%201-6%206q-1-5-6-6q5-1%206-6Z%27%20fill%3D%27%23f2cc7e%27%20stroke%3D%27%234a1423%27%20stroke-width%3D%27.8%27/%3E%3C/svg%3E") 3 3,pointer !important}
+  input[type=range]{cursor:ew-resize !important}
+}
+</style>
+<style>
+/* boxed buttons: corners cut at 45 degrees like the page frame. Focus ring sits inside so the cut does not clip it */
+#details button,#boxing-copy button,#spray-copy button{--k:14px;border-radius:0;clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+#details button:focus-visible,#boxing-copy button:focus-visible,#spray-copy button:focus-visible{outline:1px solid currentColor;outline-offset:-10px}
+/* outlined button: a CSS border would break at the cuts, so the gold line is drawn as a cut ring */
+#spray-copy button{position:relative;border:0}
+#spray-copy button::before{content:"";position:absolute;inset:0;background:#c69e51;pointer-events:none;clip-path:polygon(evenodd,var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k),var(--k) 0,calc(var(--k) + .4px) 1px,1px calc(var(--k) + .4px),1px calc(100% - var(--k) - .4px),calc(var(--k) + .4px) calc(100% - 1px),calc(100% - var(--k) - .4px) calc(100% - 1px),calc(100% - 1px) calc(100% - var(--k) - .4px),calc(100% - 1px) calc(var(--k) + .4px),calc(100% - var(--k) - .4px) 1px,calc(var(--k) + .4px) 1px)}
+</style>
+<style>
+/* desktop only: spray and boxing text sit on the left; phones keep them centred */
+@media not all and (max-aspect-ratio:4/5){#spray-copy,#boxing-copy{left:7%;right:auto;text-align:left}}
+</style>
+<style>
+/* phone: a wide envelope, and the real page is the card inside it: it slides out, then grows to fill the screen.
+   #env is display:contents so the page (z102) can sit between the envelope's inside (z100) and its front (z103). */
+@media(max-aspect-ratio:4/5){
+  #env{display:contents}
+  #env::before,#env::after{content:"";position:fixed}
+  #env::before{inset:0;z-index:99;background:#2b0711;animation:envBack .8s 3.5s ease forwards}
+  #env::after,#env .body,#env .flap{position:fixed;left:4vw;right:4vw;top:calc(50% - 33vw);bottom:auto;height:66vw}
+  #env::after{z-index:100;background:#4a0d1c;animation:envDrop 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards}
+  #env .body{z-index:103;animation-name:envDrop}
+  #env .flap{height:37vw;transform-origin:50% 0;animation:envFlapPhone 1.25s 1.15s cubic-bezier(.5,0,.3,1) forwards,envFlapDrop 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards;z-index:104}
+  #env .flap .b{clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.3)),var(--tx)}   /* opened flap: wide edge on the hinge, point up */
+  #env .seal{position:fixed;z-index:105;top:calc(50% + 4vw);width:25vw}
+  html:has(#env) #hero-frame{z-index:101;clip-path:inset(var(--t) 0 var(--b) 0);animation:pageOut 4.4s linear both}
+  /* the same cut-corner border, redrawn around whatever part of the page is showing */
+  html:has(#env) #frame{z-index:102;animation:pageOut 4.4s linear both;clip-path:polygon(evenodd,0 var(--t),100% var(--t),100% calc(100% - var(--b)),0 calc(100% - var(--b)),0 var(--t),
+    calc(var(--f) + var(--c)) calc(var(--t) + var(--f)),calc(100% - var(--f) - var(--c)) calc(var(--t) + var(--f)),calc(100% - var(--f)) calc(var(--t) + var(--f) + var(--c)),calc(100% - var(--f)) calc(100% - var(--b) - var(--f) - var(--c)),calc(100% - var(--f) - var(--c)) calc(100% - var(--b) - var(--f)),calc(var(--f) + var(--c)) calc(100% - var(--b) - var(--f)),var(--f) calc(100% - var(--b) - var(--f) - var(--c)),var(--f) calc(var(--t) + var(--f) + var(--c)),calc(var(--f) + var(--c)) calc(var(--t) + var(--f)))}
+}
+@property --t{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --b{syntax:'<percentage>';inherits:false;initial-value:0%}
+@keyframes envFlapPhone{0%{transform:perspective(1800px) rotateX(0);z-index:104}49%{z-index:104}50%{z-index:100}100%{transform:perspective(1800px) rotateX(-180deg);z-index:100}}
+/* 0-2s waits inside, 2-3.1s slides up, 3.2-4.4s grows into the full page */
+@keyframes pageOut{
+  0%,45%{transform:translateY(13.5vh) scale(.7);--t:12%;--b:53%;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  71%,73%{transform:translateY(-6vh) scale(.7);--t:12%;--b:25%;animation-timing-function:cubic-bezier(.6,0,.2,1)}
+  100%{transform:none;--t:0%;--b:0%}
+}
+@keyframes envBack{to{opacity:0}}
+@keyframes envDrop{to{transform:translateY(120vh)}}
+@keyframes envFlapDrop{to{translate:0 120vh}}
+</style>
+<script>
+/* petal reveal: each cream-paper change opens through petal-shaped holes in the ruby, with a gold edge, then merges.
+   Reads the same scroll progress the old opacity fades used. Reduced motion keeps the plain fade. */
+(()=>{
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const NS='http://www.w3.org/2000/svg',paper=document.getElementById('paper'),frame=document.querySelector('.story-frame');
+if(!paper||!frame)return;
+const st=document.createElement('style');
+st.textContent='#paper{background:none!important}.story-frame::after{background:none!important}.petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}#paper+.petals{position:fixed}.petals .edge{filter:drop-shadow(0 0 2px #f2c777)}';
+document.head.appendChild(st);
+const PETAL='M10 10C36 6 58 24 52 44C46 60 20 54 14 36Z',sm=(t)=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+let uid=0;
+function make(host,after,getP){
+  const id='pc'+(uid++),svg=document.createElementNS(NS,'svg');svg.setAttribute('class','petals');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML='<defs><clipPath id="'+id+'"></clipPath><linearGradient id="'+id+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7d5" stop-opacity=".86"/><stop offset="1" stop-color="#eed0b9" stop-opacity=".86"/></linearGradient></defs><g class="edge" fill="none" stroke="#f2c777" stroke-width="3"></g><g class="paint" clip-path="url(#'+id+')"><image href="images/hero-paper.webp" preserveAspectRatio="xMidYMid slice"/><rect fill="url(#'+id+'g)"/></g>';
+  after?after.after(svg):host.appendChild(svg);
+  const clip=svg.querySelector('clipPath'),edge=svg.querySelector('.edge'),paint=svg.querySelector('.paint'),img=svg.querySelector('image'),rect=svg.querySelector('rect');
+  let petals=[],last=-1;
+  function build(){
+    const H=100,W=H*innerWidth/innerHeight,cols=Math.max(4,Math.round(W/15)),rows=7;clip.textContent='';edge.textContent='';petals=[];
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);[img,rect].forEach(e=>{e.setAttribute('width',W);e.setAttribute('height',H)});
+    let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const cx=(i+.5+(j%2?.5:0)-.25)*W/cols+(rnd()-.5)*3,cy=(j+.5)*H/rows+(rnd()-.5)*3,d=Math.min(1,Math.max(0,(cx/W+cy/H)/2));
+      const a=document.createElementNS(NS,'path'),b=document.createElementNS(NS,'path');a.setAttribute('d',PETAL);b.setAttribute('d',PETAL);b.setAttribute('vector-effect','non-scaling-stroke');
+      clip.appendChild(a);edge.appendChild(b);petals.push({a,b,cx,cy,d,r:rnd()*360,k:(.85+rnd()*.3)*(.6+.6*d)});
+    }last=-1;
+  }
+  build();addEventListener('resize',build);
+  return ()=>{
+    const p=getP();if(p===last)return;last=p;
+    svg.style.display=p<.002?'none':'block';if(p<.002)return;
+    const full=p>.995;paint.setAttribute('clip-path',full?'none':'url(#'+id+')');edge.style.opacity=Math.max(0,1-sm((p-.15)/.5));
+    for(const o of petals){const t=sm((p-o.d*.5)/.5),tr='translate('+o.cx+' '+o.cy+') rotate('+(o.r+(1-t)*50)+') scale('+(1.55*t*o.k)+') translate(-32 -32)';o.a.setAttribute('transform',tr);o.b.setAttribute('transform',tr)}
+  };
+}
+const A=make(null,paper,()=>+(+paper.style.opacity||0).toFixed(3));
+const B=make(frame,null,()=>+(+frame.style.getPropertyValue('--day')||0).toFixed(3));
+(function tick(){A();B();requestAnimationFrame(tick)})();
+})();
+</script>
+</body></html>
