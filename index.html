@@ -1220,7 +1220,7 @@ renderer.domElement.style.touchAction='pan-y';
 const canvas=renderer.domElement, spin=document.querySelector('#spin');
 const turn=document.querySelector('#turn'), front=document.querySelector('#front');
 let drag=null, angle=0;
-let swing=0, swingGoal=0, swingApplied=0;   // a drag turns the bottle, then it springs back, like the opening hero
+let swing=0, swingGoal=0, swingApplied=0, canTurn=false;   // a drag turns the bottle, then it springs back, like the opening hero
 function rotateBottle(degrees){
   angle=degrees;
   bottle.rotation.y=THREE.MathUtils.degToRad(angle);
@@ -1233,7 +1233,7 @@ const REST=-25;   // degrees: the bottle rests turned, showing one side
 rotateBottle(REST);
 front.onclick=()=>resetCamera();
 canvas.onpointerdown=e=>{
-  if(controls.enabled || turn.hidden || !e.isPrimary || e.button!==0 || scrollY>get('spray').offsetTop-innerHeight*.4)return;   // not once the spray scene starts
+  if(controls.enabled || !canTurn || !e.isPrimary || e.button!==0 || scrollY>get('spray').offsetTop-innerHeight*.4)return;   // not once the spray scene starts
   canvas.setPointerCapture(e.pointerId);
   drag={x:e.clientX,id:e.pointerId};
   canvas.style.cursor='grabbing';
@@ -1823,6 +1823,7 @@ function frame(time) {
   const fill=.988*smoothstep(p,.433,.884)+.012*smoothstep(p,.933,.962);
   const appear=smoothstep(p,.04,.32)*smoothstep(q,.36,.4);
   turn.hidden=p<.31;
+  canTurn=appear>.4;   // the bottle can be dragged as soon as it is on screen
   const finish=smoothstep(p,.84,1);
   const intro=1-smoothstep(p,0,.25);
   const close=smoothstep(q,.82,.985);
