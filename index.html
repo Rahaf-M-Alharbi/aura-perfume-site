@@ -1425,6 +1425,7 @@ function spray(){
   aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*3.5));
   if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+200;
   const since=burst===null||now<burst?-1:(now-burst)/1000;
+  window.__sprayBusy=raw>1.05&&(burst===null||since<2.8);   // the slow-zone script holds the page here until the wet screen has shown
   // two-step press: down fast, spring back
   const press=since<0||calm.matches?0:smoothstep(since,0,.2)*(1-smoothstep(since,.9,1.3));
   head.position.y-=.45*press;   // showParts resets this every frame
@@ -1920,13 +1921,48 @@ addEventListener('pointermove',sway,{passive:true}); addEventListener('pointerdo
 // Petals ride a breeze in from the top-left corner. Most settle beside the bag or along the bottom; some sail on.
 // Once PILE petals have claimed a spot on the floor, the rest keep drifting through without landing.
 const floor=get('details').querySelector('.fall');
+// All petals are drawn on one canvas (like the hero's) instead of one DOM image each: 100+ separately animated, blurred, 3D-transformed images were what lagged on phones.
+const pcv=document.createElement('canvas'); pcv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none'; floor.append(pcv);
+const pctx=pcv.getContext('2d'), pdpr=()=>Math.min(devicePixelRatio, lite?1.5:2);
+const fitPetals=()=>{ pcv.width=Math.round(innerWidth*pdpr()); pcv.height=Math.round(innerHeight*pdpr()); }; fitPetals(); addEventListener('resize',fitPetals);
+const petalPhoto=new Image(); petalPhoto.src='images/petal-photo.webp';   // same photo petal as the hero
+const petalSprites=[], blurCache=new Map();
+const petalSprite=i=>{
+  if(petalSprites[i])return petalSprites[i];
+  const o=document.createElement('canvas'); o.width=o.height=260; const g=o.getContext('2d');
+  g.translate(130,130); if(i%2)g.scale(-1,1); g.rotate(-.2);
+  g.filter=`brightness(${1.05+(i%4)*.14}) contrast(.92) hue-rotate(${((i*5)%11)-5}deg) saturate(${.95+(i%3)*.08})`;
+  const w=250,h=w*petalPhoto.height/petalPhoto.width; g.drawImage(petalPhoto,-w/2,-h/2,w,h);
+  return petalSprites[i]=o;
+};
+// a petal's blur never changes, so it is baked into a padded copy of its sprite once (same approach as the hero)
+const blurredPetal=(i,screenBlur,scale)=>{
+  const base=petalSprite(i), sb=screenBlur/scale; if(sb<.4)return {o:base,pad:0};
+  const q=Math.round(Math.log(sb/.4)/Math.log(1.25)), key=i+'|'+q;
+  let e=blurCache.get(key);
+  if(!e){
+    const b=.4*Math.pow(1.25,q), pad=Math.ceil(b*3)+2, o=document.createElement('canvas'); o.width=o.height=260+2*pad;
+    const g=o.getContext('2d'); g.filter=`blur(${b}px)`; g.drawImage(base,pad,pad);
+    e={o,pad}; blurCache.set(key,e); if(blurCache.size>48)blurCache.delete(blurCache.keys().next().value);
+  }
+  return e;
+};
+function drawPetals(){
+  const d=pdpr(); pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pcv.width,pcv.height);
+  if(!petalPhoto.complete||!petalPhoto.naturalWidth)return;
+  for(const p of petals){
+    if(p.x===undefined)continue;
+    const sc=p.size/250, e=blurredPetal(p.sprite,p.blur,sc);
+    pctx.setTransform(d,0,0,d,0,0); pctx.translate(p.x+p.ox,p.y+p.oy); pctx.rotate(p.rot); pctx.scale(p.fx,p.fy); pctx.scale(sc,sc);
+    pctx.drawImage(e.o,-130-e.pad,-130-e.pad);
+  }
+}
 const PILE=110, EVERY=.2;   // most petals the floor keeps; seconds between new petals
 const petals=[], rand=(a,b)=>a+Math.random()*(b-a), clamp01=v=>Math.min(1,Math.max(0,v));
 let breeze=0, since=EVERY, petalClock=0;
 function spawn(){
-  const el=new Image(); el.src='images/petal-big.webp'; el.alt=''; floor.append(el);
-  const depth=Math.random(), roll=Math.random();
-  const p={el, u:0, depth, ox:0, oy:0, ov:0, ow:0,
+    const depth=Math.random(), roll=Math.random();
+  const p={sprite:Math.floor(Math.random()*8), blur:0, rot:0, fx:1, fy:1, u:0, depth, ox:0, oy:0, ov:0, ow:0,
     where: roll<.42||petals.filter(q=>q.where!=='away').length>=PILE?'away':roll<.47?'front':roll<.74?'bag':'floor',
     size: (10+depth*depth*Math.min(36,innerWidth*.06))*2.27,   // px, same range as the hero petals (index-breeze.html)
     sx:rand(-.14,.06), sy:rand(-.14,.10),        // start, in screens: the top-left corner
@@ -1937,12 +1973,11 @@ function spawn(){
   // the hero's extra-large (2x) petals only sail past here; none of them stays on the page
   if(p.where==='away'&&!calm.matches&&Math.random()<.35)p.size*=2;
   if(p.where!=='away'&&Math.random()<.8)p.size*=.55;   // most petals that settle are small
-  el.style.width=p.size+'px';
   if(p.where==='away'&&!calm.matches){   // flying petals: blown like the hero's (index-breeze.html)
     const side=Math.random()<.5;
     Object.assign(p,{x:side?rand(-100,-40):rand(-60,innerWidth*.5), y:side?rand(-40,innerHeight*.6):rand(-100,-40),
       sw:rand(.4,1.1), ph:rand(0,6.3), rx:rand(0,6.3), rz:rand(0,6.3), sp:rand(.5,1.6), k:Math.random()});
-    el.style.filter='blur('+Math.abs(depth-.45)*7+'px)';   // near and far petals soft, like depth of field
+    p.blur=Math.abs(depth-.45)*7;   // near and far petals soft, like depth of field
     blow(p,0);
   }
   petals.push(p);
@@ -1976,7 +2011,7 @@ function place(p){
   const turn=p.rest+p.spin*Math.pow(1-u,1.4)*(away?-1:1)+22*Math.sin(wave)*air;
   const tumbleX=(away?15:22*clamp01((u-.7)/.3))+20*Math.sin(wave*p.flip*.5)*air;
   const tumbleY=20*Math.sin(wave*p.flip*.37+p.phase)*air;
-  p.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) perspective(600px) rotate(${turn}deg) rotateX(${tumbleX}deg) rotateY(${tumbleY}deg)`;
+  p.rot=turn*Math.PI/180; p.fx=Math.max(.2,Math.abs(Math.cos(tumbleY*Math.PI/180))); p.fy=Math.max(.2,Math.abs(Math.cos(tumbleX*Math.PI/180)));   // the 3D tumble, as foreshortening
   p.x=x; p.y=y;
 }
 function blow(p,go){
@@ -1984,15 +2019,21 @@ function blow(p,go){
   p.ph+=p.sw*go*1.6; p.rx+=p.sp*go; p.rz+=p.sp*.6*go;
   p.x+=(vx+Math.cos(p.ph)*26)*go;
   p.y+=(vx*innerHeight/innerWidth*(.25+p.k*1.1)+Math.sin(p.ph)*48*(.4+p.depth))*go;
-  p.el.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${p.rz}rad) scaleX(${.78+.22*Math.abs(Math.cos(p.rx))})`;
+  p.rot=p.rz; p.fx=.78+.22*Math.abs(Math.cos(p.rx)); p.fy=1;
 }
 // the mouse (or a finger) is a small gust: nearby petals are pushed away, swirl on, then drift back
 const mouse={x:-1e4, y:-1e4, vx:0, vy:0, t:0};
-addEventListener('pointermove',e=>{
-  const dt=Math.max(16,e.timeStamp-mouse.t)/1000;
-  if(dt<.1){ mouse.vx=(e.clientX-mouse.x)/dt; mouse.vy=(e.clientY-mouse.y)/dt; }
-  mouse.x=e.clientX; mouse.y=e.clientY; mouse.t=e.timeStamp;
-},{passive:true});
+const gustAt=(x,y,time)=>{
+  const dt=Math.max(16,time-mouse.t)/1000;
+  if(dt<.1){ mouse.vx=(x-mouse.x)/dt; mouse.vy=(y-mouse.y)/dt; }
+  mouse.x=x; mouse.y=y; mouse.t=time;
+};
+addEventListener('pointermove',e=>gustAt(e.clientX,e.clientY,e.timeStamp),{passive:true});
+// a finger drag that starts scrolling cancels its pointer events; touch events keep coming, so the gust follows the finger as the mouse does
+const finger=e=>{const t=e.touches[0]; if(t)gustAt(t.clientX,t.clientY,e.timeStamp);};
+addEventListener('touchstart',e=>{const t=e.touches[0]; if(t){mouse.x=t.clientX;mouse.y=t.clientY;mouse.vx=mouse.vy=0;mouse.t=e.timeStamp;}},{passive:true});
+addEventListener('touchmove',finger,{passive:true});
+addEventListener('touchend',()=>{mouse.x=mouse.y=-1e4; mouse.vx=mouse.vy=0;},{passive:true});
 const away=()=>{mouse.x=mouse.y=-1e4; mouse.vx=mouse.vy=0;};
 document.documentElement.addEventListener('pointerleave',away); addEventListener('pointercancel',away);
 addEventListener('pointerup',e=>{if(e.pointerType==='touch')away();});
@@ -2004,14 +2045,13 @@ function gust(p,dt){
   const drag=Math.exp(-3*dt), home=Math.exp(-.35*dt);   // home: how fast a pushed petal drifts back
   p.ov*=drag; p.ow*=drag;
   p.ox=(p.ox+p.ov*dt)*home; p.oy=(p.oy+p.ow*dt)*home;
-  p.el.style.translate=p.ox+'px '+p.oy+'px';   // separate from transform, so the flight path is untouched
 }
 function updatePetals(k){
   const now=performance.now()/1000, dt=Math.min(.1,now-petalClock); petalClock=now;
-  if(k<.1){ if(petals.length){ petals.length=0; floor.replaceChildren(); since=EVERY; } return; }
+  if(k<.1){ if(petals.length){ petals.length=0; pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,pcv.width,pcv.height); since=EVERY; } return; }
   if(calm.matches){   // no motion: a few petals already at rest
     while(petals.length<18){ const p=spawn(); p.u=1; if(p.where==='away')p.where='floor'; }
-    petals.forEach(place); return;
+    petals.forEach(place); drawPetals(); return;
   }
   const wind=1+.32*Math.sin(now*.7)+.18*Math.sin(now*1.9+1);   // the breeze swells and eases
   breeze+=dt*wind;
@@ -2022,12 +2062,13 @@ function updatePetals(k){
     gust(p,dt);
     if(p.where==='away'){
       blow(p,dt*wind);
-      if(p.x>innerWidth+p.size||p.y>innerHeight+p.size){ p.el.remove(); petals.splice(i,1); }
+      if(p.x>innerWidth+p.size||p.y>innerHeight+p.size){ petals.splice(i,1); }
       continue;
     }
     if(p.u<1)p.u=Math.min(1,p.u+dt*wind/p.time);
     place(p);
   }
+  drawPetals();
 }
 await renderer.compileAsync(scene, camera);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
 const seek=new URLSearchParams(location.search).get('t');
@@ -2101,19 +2142,39 @@ else renderer.setAnimationLoop(()=>{
 // slow zones: near pouring, assembling and boxing the same scroll moves the page less. Nothing moves by itself.
 // Delete this block to get normal speed everywhere. Touch, keys, scrollbar and reduced motion are untouched.
 (() => {
-  const SPEED = .4;   // share of normal scroll speed inside a slow zone (1 = normal)
+  const SPEED = .25;   // share of normal scroll speed inside a slow zone (1 = normal)
   const el = id => document.getElementById(id);
   history.scrollRestoration = 'manual';   // refresh starts at the top, not mid-story
+  // wheel input only nudges a target; a frame loop eases the page toward it, so the slow zones feel smooth and weighty
+  let target = null, raf = 0, lockY = null;
+  const busy = () => window.__sprayBusy === true;
+  // while the spray plays, the page cannot move forward: wheel, touch, keys and scrollbar are all held at the spot where it began
+  addEventListener('scroll', () => {
+    if (!busy()) { lockY = null; return; }
+    if (lockY === null) lockY = scrollY; else if (scrollY > lockY + 1) scrollTo({ top: lockY, behavior: 'instant' });
+  }, { passive: true });
+  const EASE = .05;   // lower = heavier, longer glide
+  const tick = () => {
+    if (busy() && target > scrollY) { target = null; raf = 0; return; }
+    const diff = target - scrollY;
+    if (Math.abs(diff) < 1) { scrollTo({ top: target, behavior: 'instant' }); target = null; raf = 0; return; }
+    const step = Math.sign(diff) * Math.min(Math.abs(diff), Math.max(1, Math.abs(diff) * EASE));
+    scrollTo({ top: scrollY + step, behavior: 'instant' });
+    raf = requestAnimationFrame(tick);
+  };
   addEventListener('wheel', e => {
     if (e.ctrlKey || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.style.overflow === 'hidden') return;
     const vh = innerHeight, hero = el('hero-space').offsetHeight, box = el('boxing').offsetTop;
     const pour = hero + .34 * (el('ingredients').offsetTop - vh - hero), done = el('ingredients').offsetTop - vh;
-    const d = e.deltaY * (e.deltaMode ? 30 : 1), to = scrollY + d;
-    const slow = [[pour, done], [box, box + 1.6*vh]].some(([a, b]) => Math.max(scrollY, to) > a && Math.min(scrollY, to) < b);
-    if (!slow) return;
+    if (busy() && e.deltaY > 0) { e.preventDefault(); return; }
+    const d = e.deltaY * (e.deltaMode ? 30 : 1), from = target ?? scrollY, to = from + d;
+    const slow = [[pour, document.documentElement.scrollHeight]].some(([a, b]) => Math.max(from, to) > a && Math.min(from, to) < b);
+    if (!slow) { cancelAnimationFrame(raf); raf = 0; target = null; return; }
     e.preventDefault();
     const max = .06 * vh;   // ceiling per wheel event, so a hard flick cannot fly past the scene
-    scrollBy({ top: Math.max(-max, Math.min(max, d * SPEED)), behavior: 'instant' });
+    const end = document.documentElement.scrollHeight - vh;
+    target = Math.max(0, Math.min(end, from + Math.max(-max, Math.min(max, d * SPEED))));
+    if (!raf) raf = requestAnimationFrame(tick);
   }, { passive: false });
 })();
 </script>
@@ -2334,4 +2395,14 @@ const B=make(frame,null,()=>+(+frame.style.getPropertyValue('--day')||0).toFixed
 (function tick(){A();B();requestAnimationFrame(tick)})();
 })();
 </script>
+<style>
+/* hero text waits behind the envelope, then eases in once the page has come out and filled the screen (the .opened class) */
+@keyframes heroFade{from{opacity:0}to{opacity:1}}
+html:has(#env):not(.opened) .story-header,html:has(#env):not(.opened) #opening-signature,html:has(#env):not(.opened) #discover{opacity:0 !important}
+@media(prefers-reduced-motion:no-preference){
+  .opened .story-header{animation:heroFade 1.8s .1s ease-out backwards}
+  .opened #opening-signature{animation:heroFade 2s .4s ease-out backwards}
+  .opened #discover{animation:heroFade 1.8s 1.1s ease-out backwards}
+}
+</style>
 </body></html>
