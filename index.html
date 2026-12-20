@@ -2031,7 +2031,11 @@ function updatePetals(k){
 }
 const seek=new URLSearchParams(location.search).get('t');
 if(seek!==null){frame(Number(seek));window.__ready=true;}
-else renderer.setAnimationLoop(()=>frame(calm.matches?0:clock.elapsedTime));
+else renderer.setAnimationLoop(()=>{
+  // the hero iframe covers this scene until the page has scrolled 40% of the hero: nothing here is visible, so skip the whole frame
+  if(warm&&fixed===null&&!inspecting&&scrollY<=heroSpace.offsetHeight*.4){clock.getDelta();return;}   // getDelta keeps the next dt small
+  frame(calm.matches?0:clock.elapsedTime);
+});
 </script>
 <script>
 // petals wash over the hero; it swaps for the story underneath while they cover the screen
@@ -2116,7 +2120,7 @@ else renderer.setAnimationLoop(()=>frame(calm.matches?0:clock.elapsedTime));
 // Perfume spray trail: glittering droplets glide out in a cone behind the pointer, twinkle and drift down.
 // Sampled by distance so it follows the gesture at any pointer speed.
 (() => {
-  const enabled = matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const enabled = matchMedia('(prefers-reduced-motion:no-preference)');
   const layer = document.createElement('canvas');
   layer.setAttribute('aria-hidden','true');
   layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:120;width:100%;height:100%';
@@ -2171,8 +2175,10 @@ else renderer.setAnimationLoop(()=>frame(calm.matches?0:clock.elapsedTime));
     if (!frame) layer.remove();
   }
   function move(event) {
-    if (!enabled.matches || event.pointerType !== 'mouse') return;
-    const x = event.clientX, y = event.clientY, now = performance.now();
+    if (!enabled.matches) return;
+    const p = event.touches ? event.touches[0] : event;
+    if (!p) return;
+    const x = p.clientX, y = p.clientY, now = performance.now();
     if (!previous || now - previous.time > 140) previous = {x,y,time:now};
     const dx = x - previous.x, dy = y - previous.y;
     const length = Math.hypot(dx,dy);
@@ -2205,6 +2211,9 @@ else renderer.setAnimationLoop(()=>frame(calm.matches?0:clock.elapsedTime));
   resize();
   addEventListener('resize',resize);
   addEventListener('pointermove',move,{passive:true});
+  // browsers cancel pointer events once a touch turns into a scroll; touch events keep coming
+  addEventListener('touchmove',move,{passive:true});
+  addEventListener('touchend',()=>{ previous=null; },{passive:true});
   document.addEventListener('pointerleave',()=>{ previous=null; });
   enabled.addEventListener('change',()=>{ drops.length=0; previous=null; });
 })();
