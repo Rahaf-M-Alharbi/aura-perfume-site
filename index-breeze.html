@@ -386,7 +386,7 @@ rvs.forEach(e => io.observe(e));
 <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three/build/three.module.js",
+    "three": "./vendor/three/build/three-r170.min.js",
     "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
@@ -1117,6 +1117,7 @@ capEdges.position.y = capY; capEdges.renderOrder = 6;
   btn.addEventListener('click', () => { off = !off; btn.textContent = off ? 'Put cap back' : 'Remove cap'; sync(); });
   hbtn.addEventListener('click', () => { hOff = !hOff; hbtn.textContent = hOff ? 'Put head back' : 'Remove head'; sync(); });
   const step = (now) => {
+    if (window.__paused) { last = now; requestAnimationFrame(step); return; }   // hero hidden: no work
     const last0 = last;
     if (!grouped) { grouped = true; bottle.children.filter(c => ![glass, blob, bodyG].includes(c)).forEach(c => bodyG.add(c)); }
     const ex = window.__explode;   // scroll section drives the parts directly
@@ -1379,6 +1380,7 @@ bottle.add(label);
   });
 
   const step = (now) => {
+    if (window.__paused) { last = now; requestAnimationFrame(step); return; }   // hero hidden: no work
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     press = Math.max(0, press - dt * 3.5);
     const dip = 0.22 * Math.sin(Math.min(press, 1) * Math.PI);

@@ -10,11 +10,14 @@
 <meta property="og:title" content="AURA — The Essence">
 <meta property="og:description" content="AURA eau de parfum: a scent built in layers, from pink pepper and rose petal to amber.">
 <meta property="og:url" content="https://aura-perfume.rhf-m-alharbi.workers.dev/en.html">
-<meta property="og:image" content="https://aura-perfume.rhf-m-alharbi.workers.dev/og-image.jpg">
+<meta property="og:image" content="https://aura-perfume.rhf-m-alharbi.workers.dev/og-image.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="AURA eau de parfum: red glass bottle among rose petals">
+<meta property="og:site_name" content="AURA">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://aura-perfume.rhf-m-alharbi.workers.dev/og-image.jpg">
+<meta name="twitter:image" content="https://aura-perfume.rhf-m-alharbi.workers.dev/og-image.jpg?v=2">
 <meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23691b33%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2cc7e%27%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,8 +201,17 @@ canvas {display:block;touch-action:none;cursor:grab}
   @media(max-aspect-ratio:4/5){#boxing-copy{bottom:3.5%} #boxing-copy h2{margin:0 0 8px} #boxing-copy .sub{font-size:16px;margin:0 0 12px}}
 </style><style>@media(pointer:coarse) and (max-width:820px){#fog{backdrop-filter:blur(3px) saturate(1.12) brightness(1.08);-webkit-backdrop-filter:blur(3px) saturate(1.12) brightness(1.08)}}</style>
 <style>html:has(#env):not(.go) *,html:has(#env):not(.go) *::before,html:has(#env):not(.go) *::after{animation-play-state:paused !important}</style>
+<style>@media(max-aspect-ratio:1/2){:is(#spray-copy,#spray-under){bottom:5%}}</style>
 <style>#spray-under{z-index:1;pointer-events:none}#spray-under button{visibility:hidden}#spray-copy h2,#spray-copy .sub{visibility:hidden}#spray-copy button{visibility:visible}</style>
+<style>#stage,.story-frame,#paper,#composition,#wet,#cluster,#env,#frame,#hero-frame{height:var(--vh100,100%)}</style>
 </head><body id="start">
+<script>
+// in-app browsers (X, Instagram) can leave position:fixed layers at a stale height while innerHeight is right: size the full-screen layers from innerHeight when the two disagree
+(() => {
+  const fit = () => { const h = innerHeight, d = document.documentElement; if (Math.abs(h - d.clientHeight) > 40) d.style.setProperty('--vh100', h + 'px'); else d.style.removeProperty('--vh100'); };
+  fit(); addEventListener('resize', fit); addEventListener('scroll', fit, {passive:true}); if (window.visualViewport) visualViewport.addEventListener('resize', fit); setInterval(fit, 400);
+})();
+</script>
 <div id="frame" aria-hidden="true"></div>
 <div id="env" aria-hidden="true">
   <div class="body"><i class="l"></i><i class="r"></i><i class="b"></i></div>
@@ -210,7 +222,9 @@ canvas {display:block;touch-action:none;cursor:grab}
 // lock scrolling while the envelope plays; click skips it
 (() => {
   const env = document.getElementById('env'); if (!env) return;
-  if (scrollY > 5 || matchMedia('(prefers-reduced-motion: reduce)').matches) { env.remove(); return; }
+  // in-app browsers (X, Instagram, Facebook, TikTok, Snapchat) freeze the CSS intro part-way under their bottom sheet: skip the envelope there
+  const inApp = /Twitter|Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Snapchat|LinkedInApp|; wv\)/i.test(navigator.userAgent);
+  if (scrollY > 5 || inApp || matchMedia('(prefers-reduced-motion: reduce)').matches) { env.remove(); document.documentElement.classList.add('opened'); return; }
   document.documentElement.style.overflow = 'hidden';
   const done = () => { document.documentElement.classList.add("opened"); env.remove(); document.documentElement.style.overflow = ''; };
   env.addEventListener('animationend', e => { if (e.animationName === 'envB' || e.animationName === 'envDrop') done(); });
@@ -221,14 +235,16 @@ canvas {display:block;touch-action:none;cursor:grab}
   const go = () => { const r = document.documentElement.classList; if (r.contains('go')) return; r.add('go'); setTimeout(done, 7000); };
   (function wait() {
     const hero = document.getElementById('hero-frame');
-    if ((window.__mainReady && hero && hero.contentWindow && hero.contentWindow.__heroReady) || performance.now() - t0 > 9000) requestAnimationFrame(() => requestAnimationFrame(go));
+    if (window.__mainReady && hero && hero.contentWindow && hero.contentWindow.__heroReady) requestAnimationFrame(() => requestAnimationFrame(go));
+    else if (performance.now() - t0 > 9000) go();   // no animation frames needed: in-app browsers (X, Instagram) can pause them while a sheet covers the page
     else setTimeout(wait, 100);
   })();
+  setTimeout(() => { if (env.isConnected) { go(); done(); } }, 14000);   // last resort: never leave the visitor stuck on the intro
 })();
 </script>
 <div id="bottle-drag" aria-hidden="true"></div>
 <p id="opening-signature">Leave a little of you behind.</p>
-<iframe id="hero-frame" src="index-breeze.html?embed&essence&mobilebehind&v=33" title="AURA: a scent is built in layers" tabindex="-1"></iframe>
+<iframe id="hero-frame" src="index-breeze.html?embed&essence&mobilebehind&v=34" title="AURA: a scent is built in layers" tabindex="-1"></iframe>
 <div class="story-frame" aria-hidden="true"></div><header class="story-header"><span>AURA</span><span>CHAPTER 02 / 03</span><span>EAU DE PARFUM</span></header><div id="paper"></div><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="dehaze" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.35" intercept="-.3"/></feComponentTransfer></filter></svg><div id="cluster" aria-hidden="true"></div><div id="stage"></div><div class="copy">AURA / LIQUID STUDY</div><div class="hint">SCROLL TO DISCOVER ↓</div><div id="fallback">WebGL unavailable</div>
 <div id="turn" hidden><label for="spin">SPIN</label><input id="spin" type="range" min="-180" max="180" value="0" aria-label="Bottle rotation in degrees"><button id="front" title="Reset to front" aria-label="Reset to front">0°</button></div>
 <button id="mode">Inspect bottle</button>
@@ -310,7 +326,7 @@ canvas {display:block;touch-action:none;cursor:grab}
 <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three/build/three.module.js",
+    "three": "./vendor/three/build/three-r170.min.js",
     "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
@@ -1479,7 +1495,7 @@ function spray(){
   const at=nozzle.getWorldPosition(mistMat.uniforms.origin.value);
   const mx=-at.x*aim;
   bottle.position.x+=mx; at.x+=mx;
-  if(narrow){ const up=3.2*aim*(1-Math.min(1,boxed/.3));   // eased out as the box scene begins, so box and bag stay where they were
+  if(narrow){ const up=(camera.aspect<.5?4.6:3.2)*aim*(1-Math.min(1,boxed/.3));   // eased out as the box scene begins, so box and bag stay where they were
      bottle.position.y+=up; at.y+=up; }   // phones: lift the bottle clear of the title below it
   bottle.updateMatrixWorld(true);
   mistMat.uniforms.dir.value.copy(camera.position).sub(at).normalize();   // straight at the viewer
