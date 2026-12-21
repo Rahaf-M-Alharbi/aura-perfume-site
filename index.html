@@ -20,6 +20,8 @@
 <meta name="twitter:image" content="https://aura-perfume.rhf-m-alharbi.workers.dev/og-image.jpg?v=2">
 <meta property="og:locale" content="ar_SA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23691b33%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-family=%27Georgia,serif%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2cc7e%27%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="envelope-texture.webp" fetchpriority="high">
+<link rel="preload" as="image" href="aura-wax-seal-480.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Embedded renderer from products/aura-perfume/versions/23-threejs-parts.
@@ -140,7 +142,7 @@ canvas {display:block;touch-action:none;cursor:grab}
 .note[aria-pressed=true]::after{position:absolute;top:-.65em;margin:0;font-size:14px}
 .specimen{left:var(--mx);top:var(--my);width:var(--ms);height:var(--ms)}
 }
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@400;500&display=swap"><style>
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@400;500&display=swap" media="print" onload="this.media='all'"><style>
 /* opening from the first version: envelope, hero, petal transition, frame */
   /* one fixed ruby frame with cut corners, always on top: the last section scrolls underneath it */
   #frame { --f:clamp(8px,1.8vw,26px); --c:clamp(18px,3.4vw,48px); position:fixed; inset:0; z-index:20; pointer-events:none; --day:0; background:color-mix(in srgb,#6e0a24 calc(var(--day)*100%),#f1e4cd);   /* cream on dark scenes, ruby on the light ending */
@@ -156,7 +158,7 @@ canvas {display:block;touch-action:none;cursor:grab}
   #env .flap i { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; clip-path:polygon(0 0,100% 0,50% 100%); }
   #env .flap .a { background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.22)), var(--tx); background-size:100% 100%, 720px auto; }
   #env .flap .b { background:linear-gradient(180deg,#a67c37,#d2ae66); transform:rotateX(180deg); }
-  #env .seal { position:absolute; left:50%; top:56%; width:clamp(90px,13vw,165px); aspect-ratio:1; translate:-50% -50%; z-index:6; background:url("aura-wax-seal.webp") center / contain no-repeat; filter:drop-shadow(0 6px 6px rgba(0,0,0,.4)); transform-origin:50% 18%; animation:envSeal .75s .75s cubic-bezier(.4,0,.3,1) forwards; }
+  #env .seal { position:absolute; left:50%; top:56%; width:clamp(90px,13vw,165px); aspect-ratio:1; translate:-50% -50%; z-index:6; background:url("aura-wax-seal-480.webp") center / contain no-repeat; filter:drop-shadow(0 6px 6px rgba(0,0,0,.4)); transform-origin:50% 18%; animation:envSeal .75s .75s cubic-bezier(.4,0,.3,1) forwards; }
   /* the hero rises out of the envelope while the flap opens */
   #hero-frame { animation:heroUp 1.5s 1.8s cubic-bezier(.3,.7,.25,1) backwards; }
   @keyframes heroUp { from { transform:translateY(85vh) scale(.94); } to { transform:none; } }
@@ -2421,7 +2423,7 @@ else renderer.setAnimationLoop(()=>{
 </style>
 <style>@media(max-aspect-ratio:1/2){:is(#spray-copy,#spray-under){bottom:5%}}</style>
 <style>#spray-under{z-index:1;pointer-events:none}#spray-under button{visibility:hidden}#spray-copy h2,#spray-copy .sub{visibility:hidden}#spray-copy button{visibility:visible}</style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500&display=swap"><style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500&display=swap" media="print" onload="this.media='all'"><style>
 /* Arabic: letter-spacing breaks the joined letters, and Arabic has no true italic */
 *,*::before,*::after{letter-spacing:normal !important;font-style:normal !important}
 body{direction:rtl;font-family:Tajawal,sans-serif}
