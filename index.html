@@ -138,7 +138,7 @@ canvas {display:block;touch-action:none;cursor:grab}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mrs+Saint+Delafield&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@400;500&display=swap"><style>
 /* opening from the first version: envelope, hero, petal transition, frame */
   /* one fixed ruby frame with cut corners, always on top: the last section scrolls underneath it */
-  #frame { --f:clamp(8px,1.8vw,26px); --c:clamp(18px,3.4vw,48px); position:fixed; inset:0; z-index:20; pointer-events:none; background:#6e0a24;
+  #frame { --f:clamp(8px,1.8vw,26px); --c:clamp(18px,3.4vw,48px); position:fixed; inset:0; z-index:20; pointer-events:none; --day:0; background:color-mix(in srgb,#6e0a24 calc(var(--day)*100%),#f1e4cd);   /* cream on dark scenes, ruby on the light ending */
     clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
       calc(var(--f) + var(--c)) var(--f), calc(100% - var(--f) - var(--c)) var(--f), calc(100% - var(--f)) calc(var(--f) + var(--c)), calc(100% - var(--f)) calc(100% - var(--f) - var(--c)), calc(100% - var(--f) - var(--c)) calc(100% - var(--f)), calc(var(--f) + var(--c)) calc(100% - var(--f)), var(--f) calc(100% - var(--f) - var(--c)), var(--f) calc(var(--f) + var(--c)), calc(var(--f) + var(--c)) var(--f)); }
   #env { --tx:url(envelope-texture.webp); position:fixed; inset:0; z-index:100; perspective:1800px; overflow:hidden; cursor:pointer; background:transparent; }
@@ -1722,7 +1722,7 @@ const bagInside=new THREE.MeshStandardMaterial({color:0x4c0b1e,emissive:0x1d0309
 bagPaper.side=THREE.DoubleSide;   // the gussets show from inside too
 // front and back: the supplied AURA bag artwork, trimmed to the bag body
 const bagArt=document.createElement('canvas'); bagArt.width=855; bagArt.height=1013;
-const bagTex=new THREE.CanvasTexture(bagArt); bagTex.colorSpace=THREE.SRGBColorSpace; bagTex.anisotropy=8;
+const bagTex=new THREE.CanvasTexture(bagArt); bagTex.colorSpace=THREE.SRGBColorSpace; bagTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const faceStock=new THREE.MeshBasicMaterial({map:bagTex,toneMapped:false});
 const bagImage=new Image();
 bagImage.onload=()=>{
@@ -1771,6 +1771,7 @@ function bagScene(){
   bagged=calm.matches?target:lerp(bagged,target,.12);
   const t=(a,b)=>smoothstep(bagged,a,b);
   bag.visible=bagged>.05;
+  if(lite){ const r=Math.min(devicePixelRatio,bag.visible?2.5:1.5); if(renderer.getPixelRatio()!==r){ renderer.setPixelRatio(r); renderer.setSize(innerWidth,innerHeight); } }   // phones: full sharpness while the bag is on screen, lighter elsewhere
   if(bagged<.001)return;
   const shown=Math.max(1-t(0,.2),t(1.35,1.55));
   boxCopy.style.opacity=Math.min(boxCopy.style.opacity,shown);
@@ -1913,6 +1914,7 @@ function endingScene(){
   document.querySelector('.story-header').style.opacity='';
   document.querySelector('.story-header').classList.toggle('day',k>.2);
   document.querySelector('.story-frame').style.setProperty('--day',smoothstep(k,.05,.35));
+  document.getElementById('frame').style.setProperty('--day',smoothstep(k,.05,.35));
   boxCopy.style.opacity*=1-smoothstep(k,0,.1);
   if(boxCopy.style.opacity<.05)boxCopy.style.visibility='hidden';
   // tall screens: the text sits under the box. The box never moves up; it only shrinks from its top edge (.26) to clear the text.
