@@ -1912,7 +1912,7 @@ function endingScene(){
   updatePetals(k);
   section.style.pointerEvents=k>.7?'auto':'none';
   document.querySelector('.story-header').style.opacity='';
-  document.querySelector('.story-header').classList.toggle('day',k>.2);
+  document.querySelector('.story-header').classList.toggle('day',k>.08);
   document.querySelector('.story-frame').style.setProperty('--day',smoothstep(k,.05,.35));
   document.getElementById('frame').style.setProperty('--day',smoothstep(k,.05,.35));
   boxCopy.style.opacity*=1-smoothstep(k,0,.1);
