@@ -448,8 +448,10 @@ const scene = new THREE.Scene();
   };
   const paper = new Image();   // light stage: watercolor paper photo
   const wine = new Image();    // dark stage: wine watercolor photo
-  const washD = makeWash(['190,40,80', '120,20,50', '215,120,110', '90,10,40', '176,138,69'], .11, 30, 11);   // dark stage: ruby/wine blooms
-  { const cl = document.getElementById('closing'); if (cl) cl.style.backgroundImage = 'url(' + washD.toDataURL('image/webp', .8) + '), ' + getComputedStyle(cl).backgroundImage; cl && (cl.style.backgroundSize = 'cover, auto'); }
+  if (!essence) {   // paints the closing section, which is hidden when this page is the hero: skipping it saves over 1 s of start-up on slow phones
+    const washD = makeWash(['190,40,80', '120,20,50', '215,120,110', '90,10,40', '176,138,69'], .11, 30, 11);   // dark stage: ruby/wine blooms
+    { const cl = document.getElementById('closing'); if (cl) cl.style.backgroundImage = 'url(' + washD.toDataURL('image/webp', .8) + '), ' + getComputedStyle(cl).backgroundImage; cl && (cl.style.backgroundSize = 'cover, auto'); }
+  }
   const draw = (p = 0) => {
     c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.globalAlpha = 1;
     const g = c.createRadialGradient(W / 2, Hh * .45, 20, W / 2, Hh / 2, W * .7);
@@ -494,7 +496,7 @@ const scene = new THREE.Scene();
   // Local image files taint the canvas and prevent subsequent WebGL uploads.
   if (!essence || location.protocol !== 'file:') {
   paper.onload = () => draw(window.__bgq || 0); paper.src = 'images/hero-paper.webp';
-  wine.onload = () => draw(window.__bgq || 0); wine.src = 'images/dark-paper.webp';
+  wine.onload = () => draw(window.__bgq || 0); if (!essence) wine.src = 'images/dark-paper.webp';   // the hero never reaches the dark stage
   }
   scene.background = tex;
 }
