@@ -161,6 +161,7 @@ canvas {display:block;touch-action:none;cursor:grab}
   @media (prefers-reduced-motion:reduce) { #env { display:none; } }
   .story-frame{border:0;clip-path:none}
   .story-header{z-index:21}
+  html .story-header{color:color-mix(in srgb,#681029 calc(var(--day,0)*100%),#efd7b0)}   /* follows the frame: dark text on light scenes */
   #hero-space{height:150vh}
   #hero-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;pointer-events:none;color-scheme:normal}
 
@@ -1803,6 +1804,9 @@ const Z=new THREE.Vector3(0,0,1);
 const heroSpace=get('hero-space');
 let progress;
 const clock = new THREE.Clock();
+let endDay=0; const frameEl=document.getElementById('frame');
+// ruby page frame on light scenes (hero, ingredients paper, ending), cream on dark ones
+function paintFrame(){ const hs=heroSpace.offsetHeight, hero=1-smoothstep(scrollY/hs,.3,.5), d=Math.max(hero,+paper.style.opacity||0,endDay).toFixed(3); if(frameEl.dataset.d!==d){frameEl.dataset.d=d; frameEl.style.setProperty('--day',d); header.style.setProperty('--day',d);} }
 function frame(time) {
   const target = THREE.MathUtils.clamp(fixed === null ?
     (scrollY-heroSpace.offsetHeight) / (ingredients.offsetTop-innerHeight-heroSpace.offsetHeight) : Number(fixed)||0,0,1);
@@ -1914,7 +1918,7 @@ function endingScene(){
   document.querySelector('.story-header').style.opacity='';
   document.querySelector('.story-header').classList.toggle('day',k>.08);
   document.querySelector('.story-frame').style.setProperty('--day',smoothstep(k,.05,.35));
-  document.getElementById('frame').style.setProperty('--day',smoothstep(k,.05,.35));
+  endDay=smoothstep(k,.05,.35);
   boxCopy.style.opacity*=1-smoothstep(k,0,.1);
   if(boxCopy.style.opacity<.05)boxCopy.style.visibility='hidden';
   // tall screens: the text sits under the box. The box never moves up; it only shrinks from its top edge (.26) to clear the text.
@@ -2095,6 +2099,7 @@ const seek=new URLSearchParams(location.search).get('t');
 if(seek!==null){frame(Number(seek));window.__ready=true;}
 else renderer.setAnimationLoop(()=>{
   // the hero iframe covers this scene until the page has scrolled 40% of the hero: nothing here is visible, so skip the whole frame
+  paintFrame();
   if(warm&&fixed===null&&!inspecting&&scrollY<=heroSpace.offsetHeight*.4){clock.getDelta();return;}   // getDelta keeps the next dt small
   frame(calm.matches?0:clock.elapsedTime);
   if(warm)window.__mainReady=true;   // first draw done: the intro may start
