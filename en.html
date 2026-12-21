@@ -81,8 +81,8 @@ canvas {display:block;touch-action:none;cursor:grab}
   #details h2{font-size:min(10vw,5.4vh)}
   #details h2 em{display:block}
   #details .ending{top:max(min(62vh,calc(92vh - 260px)),calc(var(--gy,0px) + 14px))}   /* stacked footer is taller: keep the button clear of it */
-  #details .ending{top:max(min(56svh,calc(88svh - 260px)),calc(var(--gy,0px) + 10px))}   /* phones: svh is the visible height, so the button is not hidden behind the browser bar */
-  #details footer{top:88svh}
+  #details .ending{top:max(min(62dvh,calc(92dvh - 260px)),calc(var(--gy,0px) + 14px))}   /* phones: dvh follows the visible height as the browser bar comes and goes */
+  #details footer{top:92dvh}
   #details footer{flex-direction:column;gap:1vh;font-size:clamp(9px,2.4vw,11px);letter-spacing:.08em}
 }
 /* light ending: the cream paper of the opening fades in over the ruby backdrop */
