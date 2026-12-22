@@ -1481,10 +1481,10 @@ function spray(){
   const raw=fixed===null&&!inspecting ? 1+(scrollY-spraySection.offsetTop)/innerHeight : 0;
   const s=smoothstep(raw,0,1);
   // the bottle finishes changing angle first, then it sprays
-  aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*3.5));
-  if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+200;
+  aim=calm.matches?s:lerp(aim,s,1-Math.exp(-dt*5));
+  if(raw<.9)burst=null; else if(burst===null&&raw>1.05&&aim>.97)burst=now+100;
   const since=burst===null||now<burst?-1:(now-burst)/1000;
-  window.__sprayBusy=raw>1.05&&(burst===null||since<.9);   // the slow-zone script holds the page here until the wet screen has shown
+  window.__sprayBusy=raw>1.05&&(burst===null||since<.5);   // the slow-zone script holds the page here until the wet screen has shown
   // two-step press: down fast, spring back
   const press=since<0||calm.matches?0:smoothstep(since,0,.2)*(1-smoothstep(since,.9,1.3));
   head.position.y-=.45*press;   // showParts resets this every frame
@@ -2044,7 +2044,11 @@ function spawn(){
     rest:rand(-70,70), spin:rand(140,380)*(Math.random()<.8?1:-1), flip:rand(1.4,2.8)};
   // the hero's extra-large (2x) petals only sail past here; none of them stays on the page
   if(p.where==='away'&&!calm.matches&&Math.random()<.35)p.size*=2;
-  if(p.where!=='away'&&Math.random()<.8)p.size*=.55;   // most petals that settle are small
+  if(innerWidth<700){ if(p.where!=='away'&&Math.random()<.8)p.size*=.55; }   // phones: most petals that settle are small
+  else{   // desktop: a wide mix of sizes, no specks
+    if(p.where!=='away')p.size=rand(38,70)+Math.pow(Math.random(),2)*85;
+    p.size=Math.max(p.size,rand(38,66));
+  }
   if(p.where==='away'&&!calm.matches){   // flying petals: blown like the hero's (hero.js)
     const side=Math.random()<.5;
     Object.assign(p,{x:side?rand(-100,-40):rand(-60,innerWidth*.5), y:side?rand(-40,innerHeight*.6):rand(-100,-40),
@@ -2209,9 +2213,9 @@ else renderer.setAnimationLoop(now=>{
     chapter.textContent = t < .5 ? 'الفصل 01 / 03' : label;
     chapter.parentElement.classList.toggle('light', t < .5);
     chapter.nextElementSibling.style.color = t < (reduced.matches ? .5 : .69) ? '#681029' : '';
-    button.style.opacity = 1-clamp(t*5);
-    document.getElementById('opening-signature').style.opacity = 1-clamp(t*5);
-    button.hidden = t >= .2;
+    button.style.opacity = 1-clamp(t*25);
+    document.getElementById('opening-signature').style.opacity = 1-clamp(t*25);   // gone before the petals arrive (it sits above them)
+    button.hidden = t >= .04;
     surface.hidden=t>=.2;
     if(surface.hidden)release();
     hero.t=t;
@@ -2242,7 +2246,7 @@ else renderer.setAnimationLoop(now=>{
     if (!busy()) { lockY = null; return; }
     if (lockY === null) lockY = scrollY; else if (scrollY > lockY + 1) scrollTo({ top: lockY, behavior: 'instant' });
   }, { passive: true });
-  const EASE = .05;   // lower = heavier, longer glide
+  const EASE = matchMedia('(pointer:coarse)').matches ? .14 : .05;   // lower = heavier, longer glide
   const tick = () => {
     if (busy() && target > scrollY) { target = null; raf = 0; return; }
     const diff = target - scrollY;
@@ -2262,6 +2266,8 @@ else renderer.setAnimationLoop(now=>{
   // phones: finger drags move a target the same way, so touch scrolling is heavy too (taken over only for vertical drags that start outside the bottle viewer)
   const TOUCH = .95;   // share of the finger's distance the page follows; 1 = normal
   if (matchMedia('(pointer:coarse)').matches) {
+    // the cap, assembling and ingredient scenes are long, so a swipe goes further there
+    const boost = y => y < el('ingredients').offsetTop + el('ingredients').offsetHeight ? 1.9 : factor(y) > 1 ? 1.3 : 1;
     let lx = 0, ly = 0, vy = 0, lt = 0, mode = 0;   // mode: 0 undecided, 1 ours, -1 browser's
     addEventListener('touchstart', e => {
       mode = e.touches.length === 1 && !e.target.closest('#bottle-drag,#studio,input,select,textarea') ? 0 : -1;
@@ -2275,13 +2281,13 @@ else renderer.setAnimationLoop(now=>{
       e.preventDefault();
       lx = t.clientX; ly = t.clientY; lt = e.timeStamp; vy = .8 * vy + .2 * dy / dt;
       if (busy() && dy > 0) return;
-      const move = dy * TOUCH * (factor(target ?? scrollY) > 1 ? 1.3 : 1);   // a little quicker through the first two scenes
+      const move = dy * TOUCH * boost(target ?? scrollY);
       target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, (target ?? scrollY) + move));
       if (!raf) raf = requestAnimationFrame(tick);
     }, { passive: false });
     addEventListener('touchend', () => {   // a short, damped fling
       if (mode !== 1 || target === null || Math.abs(vy) < .3 || (busy() && vy > 0)) return;
-      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + Math.max(-.6, Math.min(.6, vy / 4)) * 4 * 160 * TOUCH));
+      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + Math.max(-.6, Math.min(.6, vy / 4)) * 4 * 160 * TOUCH * boost(target)));
     }, { passive: true });
   }
   addEventListener('wheel', e => {
