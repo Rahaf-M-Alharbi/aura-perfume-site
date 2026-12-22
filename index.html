@@ -347,7 +347,7 @@ import * as THREE from 'three';
 import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createHero } from './hero.js?v=2';
+import { createHero } from './hero.js?v=4';
 
 /* ---------- renderer, scene, camera ---------- */
 const stage = document.getElementById('stage');
@@ -359,7 +359,7 @@ try {
   document.getElementById('fallback').style.display = 'flex';
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 if (lite) { renderer.transmissionResolutionScale = .5; renderer.transmissionSamples = 2; }   // phones: the see-through liquid pass is already blurred, so it can render at half size
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -1701,20 +1701,19 @@ for(const side of [-1,1]){
   }
 }
 // lid cover: the supplied AURA rose artwork
-const art=document.createElement('canvas'); art.width=1024; art.height=1448;
+const art=document.createElement('canvas'); art.width=1112; art.height=1448;
 const artTex=new THREE.CanvasTexture(art); artTex.colorSpace=THREE.SRGBColorSpace; artTex.anisotropy=8;
 const lidArt=new Image();
 lidArt.onload=()=>{   // trimmed to its outer gold frame
   const c=art.getContext('2d');
-  c.drawImage(lidArt,17,13,1112,1349,0,0,1024,1448);
+  c.drawImage(lidArt,17,13,1112,1349,0,0,1112,1448);
   // Only two borders: the lid's own gold edge and the line hugging the flowers. Paint out the rest.
-  c.setTransform(1024/1112,0,0,1448/1349,-17*1024/1112,-13*1448/1349);   // picture pixels from here
+  c.setTransform(1,0,0,1448/1349,-17,-13*1448/1349);   // picture pixels from here
   c.fillStyle='#470212'; c.beginPath(); c.rect(17,13,1112,1349); c.rect(95,75,954,1224); c.fill('evenodd');
   c.strokeStyle='#f3d77e'; c.lineWidth=5; c.strokeRect(97,77.5,950,1219);
   c.setTransform(1,0,0,1,0,0);
   artTex.needsUpdate=true;
 };
-lidArt.src='images/box-lid-flat.webp';
 const face=new THREE.Mesh(new THREE.PlaneGeometry(BW,BH),new THREE.MeshBasicMaterial({map:artTex,transparent:true,depthWrite:false,toneMapped:false}));
 face.position.set(0,MID,ZF+.04);
 face.renderOrder = 8; // Paint the opaque lid artwork over the bottle logo as it passes.
@@ -1780,7 +1779,6 @@ bagImage.onload=()=>{
   part(362,295,66,100,480); part(720,295,62,100,620);   // cover the pictured cords: the real 3D ones hang there
   bagTex.needsUpdate=true;
 };
-bagImage.src='images/bag-front.webp';
 for(const side of [-1,1]){
   const front=new THREE.Mesh(new THREE.PlaneGeometry(GW,GH),faceStock);
   front.position.z=side*GD/2;front.rotation.y=side<0?Math.PI:0;bag.add(front);
@@ -1820,7 +1818,7 @@ function bagScene(){
   bagged=calm.matches?target:lerp(bagged,target,.12);
   const t=(a,b)=>smoothstep(bagged,a,b);
   bag.visible=bagged>.05;
-  if(lite){ const r=Math.min(devicePixelRatio,bag.visible?(slow?1.5:2.5):(slow?1:1.5)); if(renderer.getPixelRatio()!==r){ renderer.setPixelRatio(r); renderer.setSize(innerWidth,innerHeight); } }   // phones: full sharpness while the bag is on screen, lighter elsewhere
+  if(lite){ const r=Math.min(devicePixelRatio,bag.visible?(slow?1.5:2.5):(slow?1.5:2)); if(renderer.getPixelRatio()!==r){ renderer.setPixelRatio(r); renderer.setSize(innerWidth,innerHeight); } }   // phones: full sharpness while the bag is on screen, lighter elsewhere
   if(bagged<.001)return;
   const shown=Math.max(1-t(0,.2),t(1.35,1.55));
   boxCopy.style.opacity=Math.min(boxCopy.style.opacity,shown);
@@ -2162,9 +2160,11 @@ function watchSpeed(now){
   if(slowRun<6)return;
   slow=slow||fastest>90?2:1; slowRun=0;
   r.add('slow');
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1)); renderer.setSize(innerWidth,innerHeight); hero.redraw();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.setSize(innerWidth,innerHeight); hero.redraw();
 }
-if(seek!==null){frame(Number(seek));window.__ready=true;}
+// box and bag art is only needed far down the page: fetched once the first scenes are drawn
+function lateArt(){ if(!lidArt.src){ lidArt.src='images/box-lid-flat.webp'; bagImage.src='images/bag-front.webp'; } }
+if(seek!==null){lateArt();frame(Number(seek));window.__ready=true;}
 else renderer.setAnimationLoop(now=>{
   watchSpeed(now); drewLast=false;
   paintFrame();
@@ -2174,6 +2174,7 @@ else renderer.setAnimationLoop(now=>{
   frame(calm.matches?0:clock.elapsedTime);
   drewLast=true;
   window.__mainReady=true;   // both scenes drawn once: the intro may start
+  lateArt();
 });
 </script>
 <script>
