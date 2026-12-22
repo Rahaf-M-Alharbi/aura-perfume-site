@@ -206,6 +206,16 @@ canvas {display:block;touch-action:none;cursor:grab}
 <style>@media(max-aspect-ratio:1/2){:is(#spray-copy,#spray-under){bottom:5%}}</style>
 <style>#spray-under{z-index:1;pointer-events:none}#spray-under button{visibility:hidden}#spray-copy h2,#spray-copy .sub{visibility:hidden}#spray-copy button{visibility:visible}</style>
 <style>#stage,.story-frame,#paper,#composition,#wet,#cluster,#env,#frame,#hero-frame{height:var(--vh100,100%)}</style>
+<style>
+/* first scene: drawn by the story's own renderer. While it is alone on screen the 3D canvas itself is shown; during the intro and the wipe it is a picture on top. */
+#hero-frame canvas{position:absolute;cursor:default}
+#hero-view{inset:0}
+#hero-petals{inset:var(--f);width:calc(100% - 2*var(--f));height:calc(100% - 2*var(--f));--f:clamp(8px,1.8vw,26px)}
+#hero-sweep{inset:0}
+.hero-live #stage{z-index:9!important;transform:none!important}   /* a jump back to the top can leave the ending's shrink on it */
+.hero-live #hero-view{visibility:hidden}
+.slow #fog{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
 </head><body id="start">
 <script>
 // in-app browsers (X, Instagram) can leave position:fixed layers at a stale height while innerHeight is right: size the full-screen layers from innerHeight when the two disagree
@@ -233,11 +243,10 @@ canvas {display:block;touch-action:none;cursor:grab}
   env.addEventListener('click', done);
   // The intro is a CSS timeline, so it ran from page load while the phone was still busy loading and compiling the 3D scenes: the card came out early or late.
   // Hold every intro animation (see the .go rule in the style) until both scenes have drawn once, then start them all together.
-  const t0 = performance.now();   // the iframe is created after this script, so it is looked up on each check
+  const t0 = performance.now();
   const go = () => { const r = document.documentElement.classList; if (r.contains('go')) return; r.add('go'); setTimeout(done, 7000); };
   (function wait() {
-    const hero = document.getElementById('hero-frame');
-    if (window.__mainReady && hero && hero.contentWindow && hero.contentWindow.__heroReady) requestAnimationFrame(() => requestAnimationFrame(go));
+    if (window.__mainReady) requestAnimationFrame(() => requestAnimationFrame(go));
     else if (performance.now() - t0 > 9000) go();   // no animation frames needed: in-app browsers (X, Instagram) can pause them while a sheet covers the page
     else setTimeout(wait, 100);
   })();
@@ -246,7 +255,8 @@ canvas {display:block;touch-action:none;cursor:grab}
 </script>
 <div id="bottle-drag" aria-hidden="true"></div>
 <p id="opening-signature">Leave a little of you behind.</p>
-<iframe id="hero-frame" src="index-breeze.html?embed&essence&mobilebehind&v=36" title="AURA: a scent is built in layers" tabindex="-1"></iframe>
+<div id="hero-frame" aria-hidden="true"><canvas id="hero-view"></canvas><canvas id="hero-petals"></canvas><canvas id="hero-sweep"></canvas></div>
+<script>window.__hero={t:0,mx:-1e4,my:-1e4};</script>
 <div class="story-frame" aria-hidden="true"></div><header class="story-header"><span>AURA</span><span>CHAPTER 02 / 03</span><span>EAU DE PARFUM</span></header><div id="paper"></div><svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="dehaze" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="1.35" intercept="-.3"/></feComponentTransfer></filter></svg><div id="cluster" aria-hidden="true"></div><div id="stage"></div><div class="copy">AURA / LIQUID STUDY</div><div class="hint">SCROLL TO DISCOVER ↓</div><div id="fallback">WebGL unavailable</div>
 <div id="turn" hidden><label for="spin">SPIN</label><input id="spin" type="range" min="-180" max="180" value="0" aria-label="Bottle rotation in degrees"><button id="front" title="Reset to front" aria-label="Reset to front">0°</button></div>
 <button id="mode">Inspect bottle</button>
@@ -339,6 +349,7 @@ import * as THREE from 'three';
 import { toCreasedNormals, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createHero } from './hero.js?v=2';
 
 /* ---------- renderer, scene, camera ---------- */
 const stage = document.getElementById('stage');
@@ -373,7 +384,7 @@ function lightVec() {
   const az = THREE.MathUtils.degToRad(L.angle), el = THREE.MathUtils.degToRad(L.height);
   return new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
 }
-function studio() {
+function studio(hero) {   // hero: the first scene's plainer set of soft boxes
   const s = new THREE.Scene();
   const warmTint = (k) => new THREE.Color(1, 1 - 0.38 * L.warm, 1 - 0.72 * L.warm).multiplyScalar(k * L.bright);
   const dome = new THREE.Mesh(
@@ -400,10 +411,15 @@ function studio() {
   const A = L.angle, E = L.height;
   box(26, 26, A,        E,        5);       // KEY: big soft box in the chosen direction
   box(12, 40, A - 30,   8,        2.0);     // strip on the key side
-  box(22, 16, -24, 74, .85);
-  box(23, 32, -29, 18, .68);
-  box(5, 46, 89, 8, 1.45, false);
-  box(9, 38, -138, 18, 3.2);
+  if (hero) {
+    box(30, 30, 0, 80, 2.4);
+    box(34, 34, A * 0.25, 18, 1.5);
+  } else {
+    box(22, 16, -24, 74, .85);
+    box(23, 32, -29, 18, .68);
+    box(5, 46, 89, 8, 1.45, false);
+    box(9, 38, -138, 18, 3.2);
+  }
   box(14,  6, A - 150,  28,       3, false);// rim light behind, key side
   box(30,  8, -A,       4,        0.45, false); // almost nothing on the opposite side
   return s;
@@ -770,7 +786,7 @@ const refractMat = new THREE.ShaderMaterial({
     }`,
 });
 const refractGeo = loft([[0.00, 5.10, 2.5, 0.70], [0.42, 6.00, 3.4, 0.85], [BASE_H, 6.00, 3.4, 0.85]]);
-bottle.add(new THREE.Mesh(refractGeo, refractMat));
+const baseBlock = new THREE.Mesh(refractGeo, refractMat); bottle.add(baseBlock);
 
 // Inner cavity wall (gives real wall thickness) – the liquid sits inside it
 const CAV = { w: W - 2 * WALL, d: D - 2 * WALL, c: CUT - 0.35, h: H - BASE_H - 0.3, bev: 0.3 };
@@ -966,11 +982,13 @@ capEdges.position.y = capY; capEdges.renderOrder = 6;
   storyCap.material.uniforms.uAway.value = new THREE.Vector3(0,100,0);
   scene.add(storyCap);
 }
+const heroBaseShader = refractMat.fragmentShader.replace(/\/\/ Light reflected off the curved underside[\s\S]*?(?=gl_FragColor)/, '');
 // Base only (the cap already copied the shader above): deeper facets.
 refractMat.fragmentShader = refractMat.fragmentShader
   .replace('vec3(.62,.45,.42)', 'vec3(.55,.36,.35)').replace('c*=1.-.3*', 'c*=1.-.15*')
   .replace('*.25*exp', '*.55*exp');
 
+let walls, shadeOuter, shadeInner;   // the hero scene restyles these
 // Side walls: the same ray-traced glass as the base, wherever the view passes through solid glass only.
 // Where the refracted ray reaches the cavity the pixel is dropped, so liquid and dip tube show as before.
 {
@@ -1005,7 +1023,7 @@ refractMat.fragmentShader = refractMat.fragmentShader
     .replace('if (face == N - 1) return mix(uLiquid * 0.55, room(d), 0.12);', '')
     .replace('vec3 c;', 'if (hitsCavity(vPos, refract(v, n, 1.0 / 1.5))) discard;\n      vec3 c;')
     .replace(/\/\/ Light reflected off the curved underside[\s\S]*?(?=gl_FragColor)/, '');
-  bottle.add(new THREE.Mesh(loft(rings), new THREE.ShaderMaterial({
+  bottle.add(walls = new THREE.Mesh(loft(rings), new THREE.ShaderMaterial({
     uniforms: { uP: { value: out }, uHollow: { value: hollow }, uLiquid: refractMat.uniforms.uLiquid },
     vertexShader: refractMat.vertexShader, fragmentShader: fs,
   })));
@@ -1014,9 +1032,9 @@ refractMat.fragmentShader = refractMat.fragmentShader
 {
   const mk = (geo, mat, y = 0) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.renderOrder = 4; bottle.add(m); return m; };
   // outer shell above the base: thin dark lines along facets and silhouette
-  mk(bodyGeo, edgeShadow({ color: 0x3a2116, power: 3.0, strength: 0.5, clipBelow: BASE_H }));
+  shadeOuter = mk(bodyGeo, edgeShadow({ color: 0x3a2116, power: 3.0, strength: 0.5, clipBelow: BASE_H }));
   // inner cavity wall: glass casts a deep wine-coloured shadow onto the liquid near its walls
-  mk(cavity.geometry, edgeShadow({ color: 0x4a0818, power: 2.0, strength: 0.5 }), BASE_H);
+  shadeInner = mk(cavity.geometry, edgeShadow({ color: 0x4a0818, power: 2.0, strength: 0.5 }), BASE_H);
 
 }
 
@@ -1804,7 +1822,7 @@ function bagScene(){
   bagged=calm.matches?target:lerp(bagged,target,.12);
   const t=(a,b)=>smoothstep(bagged,a,b);
   bag.visible=bagged>.05;
-  if(lite){ const r=Math.min(devicePixelRatio,bag.visible?2.5:1.5); if(renderer.getPixelRatio()!==r){ renderer.setPixelRatio(r); renderer.setSize(innerWidth,innerHeight); } }   // phones: full sharpness while the bag is on screen, lighter elsewhere
+  if(lite){ const r=Math.min(devicePixelRatio,bag.visible?(slow?1.5:2.5):(slow?1:1.5)); if(renderer.getPixelRatio()!==r){ renderer.setPixelRatio(r); renderer.setSize(innerWidth,innerHeight); } }   // phones: full sharpness while the bag is on screen, lighter elsewhere
   if(bagged<.001)return;
   const shown=Math.max(1-t(0,.2),t(1.35,1.55));
   boxCopy.style.opacity=Math.min(boxCopy.style.opacity,shown);
@@ -1911,7 +1929,7 @@ function frame(time) {
   boxScene(); bagScene();
   endingScene();
   // covered by the hero until the petals wash over: draw once to warm up shaders, then skip while hidden
-  if(seek!==null || !warm || scrollY>heroSpace.offsetHeight*.4){
+  if(seek!==null || !warm || window.__hero.t>=.165){
     warm=true;
     renderer.render(scene, camera);
     wetGlass();   // same task as the render, so the WebGL canvas can still be copied
@@ -2020,7 +2038,7 @@ function spawn(){
   const p={sprite:Math.floor(Math.random()*8), blur:0, rot:0, fx:1, fy:1, u:0, depth, ox:0, oy:0, ov:0, ow:0,
     where: roll<.42||petals.filter(q=>q.where!=='away').length>=PILE?'away':roll<.47?'front':roll<.74?'bag':'floor',
     size: (10+depth*depth*Math.min(36,innerWidth*.06))*2.27*(innerWidth<700?1.5:1),   // phones: the 6%-of-width rule left them tiny, so lift them toward desktop size
-      // px, same range as the hero petals (index-breeze.html)
+      // px, same range as the hero petals (hero.js)
     sx:rand(-.14,.06), sy:rand(-.14,.10),        // start, in screens: the top-left corner
     tx:Math.random(), ty:Math.random(), side:Math.random()<.5?-1:1,
     time:rand(6.2,8.4)-depth*1.6,                // near petals cross faster
@@ -2029,7 +2047,7 @@ function spawn(){
   // the hero's extra-large (2x) petals only sail past here; none of them stays on the page
   if(p.where==='away'&&!calm.matches&&Math.random()<.35)p.size*=2;
   if(p.where!=='away'&&Math.random()<.8)p.size*=.55;   // most petals that settle are small
-  if(p.where==='away'&&!calm.matches){   // flying petals: blown like the hero's (index-breeze.html)
+  if(p.where==='away'&&!calm.matches){   // flying petals: blown like the hero's (hero.js)
     const side=Math.random()<.5;
     Object.assign(p,{x:side?rand(-100,-40):rand(-60,innerWidth*.5), y:side?rand(-40,innerHeight*.6):rand(-100,-40),
       sw:rand(.4,1.1), ph:rand(0,6.3), rx:rand(0,6.3), rz:rand(0,6.3), sp:rand(.5,1.6), k:Math.random()});
@@ -2126,15 +2144,34 @@ function updatePetals(k){
   }
   drawPetals();
 }
-await renderer.compileAsync(scene, camera);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
+const hero=createHero({renderer,story:scene,bottle,lightU,studio,pmrem,lathe,octagon,lite,parts:{BASE_H,capY,pumpY:H+1.3,nozzleY:H+2.18,surfY:BASE_H+.06+LIQ.h+.005,
+  liquid,surf,collar,pump,nozzle,head,tube,cap:capMesh,base:baseBlock,baseShader:heroBaseShader,walls,shadeOuter,shadeInner,gloss,shadow}});
+await Promise.all([hero.compile(), renderer.compileAsync(scene, camera)]);   // compile shaders in parallel before the first frame, so the envelope animation does not stall on it
 const seek=new URLSearchParams(location.search).get('t');
+// Slow devices: six drawn frames in a row over 45 ms lower the sharpness and drop the spray's fog blur (1);
+// if that is not enough the first scene's bottle holds still until it is touched or scrolled (2). One way, so the picture never flickers between levels.
+let slow=0, lastFrame=0, slowRun=0, fastest=0, drewLast=false;
+function watchSpeed(now){
+  const gap=now-lastFrame; lastFrame=now;
+  const r=document.documentElement.classList;
+  if(slow===2||!drewLast||gap>3000||!(r.contains('go')||r.contains('opened')))return;   // over 3 s: the tab was in the background
+  if(gap<45){slowRun=0;return;}
+  fastest=slowRun++?Math.min(fastest,gap):gap;
+  if(slowRun<6)return;
+  slow=slow||fastest>90?2:1; slowRun=0;
+  r.add('slow');
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1)); renderer.setSize(innerWidth,innerHeight); hero.redraw();
+}
 if(seek!==null){frame(Number(seek));window.__ready=true;}
-else renderer.setAnimationLoop(()=>{
-  // the hero iframe covers this scene until the page has scrolled 40% of the hero: nothing here is visible, so skip the whole frame
+else renderer.setAnimationLoop(now=>{
+  watchSpeed(now); drewLast=false;
   paintFrame();
-  if(warm&&fixed===null&&!inspecting&&scrollY<=heroSpace.offsetHeight*.4){clock.getDelta();return;}   // getDelta keeps the next dt small
+  hero.petals(now);
+  // the first scene covers this one until the petals wash over: the story is only drawn once it can be seen
+  if(fixed===null&&!inspecting&&!hero.render(now,!warm,slow===2)){drewLast=hero.drew;clock.getDelta();return;}   // getDelta keeps the next dt small
   frame(calm.matches?0:clock.elapsedTime);
-  if(warm)window.__mainReady=true;   // first draw done: the intro may start
+  drewLast=true;
+  window.__mainReady=true;   // both scenes drawn once: the intro may start
 });
 </script>
 <script>
@@ -2147,22 +2184,20 @@ else renderer.setAnimationLoop(()=>{
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const surface=document.getElementById('bottle-drag');
   let pointer=null, originX=0, initialAngle=0;
-  const model=()=>f.contentWindow.__aura?.bottle;
+  const hero=window.__hero;
   surface.onpointerdown=e=>{
-    const bottle=model();
-    if(!bottle || pointer!==null || e.button!==0)return;
-    pointer=e.pointerId; originX=e.clientX; initialAngle=bottle.rotation.y;
+    if(pointer!==null || e.button!==0)return;
+    pointer=e.pointerId; originX=e.clientX; initialAngle=hero.turn||0;
     surface.setPointerCapture(pointer);
-    bottle.userData.turnTarget=initialAngle;
+    hero.turnTarget=initialAngle;
   };
   surface.onpointermove=e=>{
     if(e.pointerId!==pointer)return;
-    model().userData.turnTarget=Math.max(-1.35,Math.min(1.35,initialAngle+(e.clientX-originX)*.009));
+    hero.turnTarget=Math.max(-1.35,Math.min(1.35,initialAngle+(e.clientX-originX)*.009));
   };
   function release(){
     if(pointer===null)return;
-    pointer=null;
-    if(model())model().userData.turnTarget=0;
+    pointer=null; hero.turnTarget=0;
   }
   surface.onlostpointercapture=surface.onpointercancel=surface.onpointerup=release;
   addEventListener('blur',release);
@@ -2181,14 +2216,12 @@ else renderer.setAnimationLoop(()=>{
     button.hidden = t >= .2;
     surface.hidden=t>=.2;
     if(surface.hidden)release();
-    // Local file frames have opaque origins. Only send public scroll progress.
-    f.contentWindow.postMessage({auraProgress:t}, '*');
+    hero.t=t;
   };
   reduced.addEventListener('change',()=>{last=undefined;update()});
-  f.addEventListener('load',()=>{last=undefined;update()});
   addEventListener('scroll', update, { passive: true });
-  // the hero frame takes no pointer events, so pass the mouse on to it
-  const point = (x,y) => { if (last < 1) f.contentWindow.postMessage({auraMouse:[x,y]}, '*'); };
+  // the petals part around the mouse
+  const point = (x,y) => { hero.mx=x; hero.my=y; };
   addEventListener('pointermove', e => point(e.clientX, e.clientY), { passive: true });
   addEventListener('pointercancel', () => point(-1e4, -1e4));
   document.documentElement.addEventListener('pointerleave', () => point(-1e4, -1e4));
