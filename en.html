@@ -239,7 +239,10 @@ canvas {display:block;touch-action:none;cursor:grab}
   if (scrollY > 5 || inApp || matchMedia('(prefers-reduced-motion: reduce)').matches) { env.remove(); document.documentElement.classList.add('opened'); return; }
   document.documentElement.style.overflow = 'hidden';
   const done = () => { document.documentElement.classList.add("opened"); env.remove(); document.documentElement.style.overflow = ''; };
-  env.addEventListener('animationend', e => { if (e.animationName === 'envB' || e.animationName === 'envDrop') done(); });
+  // wide screens end the intro when the card has grown (pageOut); phones end it when the envelope has left (envDrop)
+  const phone = matchMedia('(max-aspect-ratio:4/5)').matches;
+  env.addEventListener('animationend', e => { if (e.animationName === 'envB' || (e.animationName === 'envDrop' && phone)) done(); });
+  document.addEventListener('animationend', e => { if (!phone && e.animationName === 'pageOut' && e.target.id === 'hero-frame') done(); });
   env.addEventListener('click', done);
   // The intro is a CSS timeline, so it ran from page load while the phone was still busy loading and compiling the 3D scenes: the card came out early or late.
   // Hold every intro animation (see the .go rule in the style) until both scenes have drawn once, then start them all together.
@@ -2462,6 +2465,33 @@ else renderer.setAnimationLoop(now=>{
 @keyframes envBack{to{opacity:0}}
 @keyframes envDrop{to{transform:translateY(120vh)}}
 @keyframes envFlapDrop{to{translate:0 120vh}}
+</style>
+<style>
+/* wide screens only: the phone intro (card slides out, then grows), sized for a landscape envelope. Phone rules above stay as they are. */
+@media not all and (max-aspect-ratio:4/5){
+  #env{display:contents;--w:90vw;--h:min(84vh,64vw)}
+  #env::before,#env::after{content:"";position:fixed}
+  #env::before{inset:0;z-index:99;background:#2b0711}   /* stays solid until the card fills the screen, so no page text shows behind it */
+  #env::after,#env .body,#env .flap{position:fixed;left:calc(50% - var(--w) / 2);right:calc(50% - var(--w) / 2);top:calc(50% - var(--h) / 2);bottom:auto;height:var(--h)}
+  #env::after{z-index:100;background:#4a0d1c;animation:envDrop 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards}
+  #env::after,#env .body{border-radius:48px}
+  #env .body{z-index:103;overflow:hidden;animation-name:envDrop}
+  /* rounded while closed; the top corners straighten as the flap lifts, so the flap and body meet on one clean fold */
+  #env::after,#env .body{animation:envDrop 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards,envSquare .4s 1.15s ease forwards}
+  @keyframes envSquare{to{border-top-left-radius:0;border-top-right-radius:0}}
+  #env .flap{height:calc(var(--h) * .561);transform-origin:50% 0;animation:envFlapPhone 1.25s 1.15s cubic-bezier(.5,0,.3,1) forwards,envFlapDrop 1.3s 3.2s cubic-bezier(.6,0,.3,1) forwards;z-index:104}
+  #env .flap i{border-radius:48px 48px 0 0}
+  #env .flap .b{clip-path:polygon(0 100%,50% 0,100% 100%);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.3)),var(--tx)}
+  #env .seal{position:fixed;z-index:105;top:calc(50% + var(--h) * .061);width:min(20vw,32vh)}
+  html:has(#env) #hero-frame{z-index:101;animation:pageOut 5.2s linear both}
+  html:has(#env) #frame{z-index:102;animation:pageOut 5.2s linear both}
+  @keyframes pageOut{
+    0%,38%{transform:translateY(8vh) scale(.52);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+    60%,71%{transform:translateY(-22vh) scale(.52);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+    83%,86%{transform:translateY(0) scale(.52);animation-timing-function:cubic-bezier(.6,0,.2,1)}
+    100%{transform:none}
+  }
+}
 </style>
 <script>
 /* petal reveal: each cream-paper change opens through petal-shaped holes in the ruby, with a gold edge, then merges.
